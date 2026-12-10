@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -10,8 +10,12 @@ import {
   contrastRatio,
   emitPlatformArtifacts,
   getParityMatrix,
+  importTokensIntoSystem,
   initDesignSystem,
   loadDesignSystem,
+  parseCssVariables,
+  parseDtcgTokens,
+  parseFigmaVariables,
   publishProposalToGitHub,
   queryTokens,
   resolveAllTokens,
@@ -553,6 +557,105 @@ describe("@stele/core", () => {
         force: true,
       });
       expect(overwritten.configId).toBe("acme-overwritten");
+    } finally {
+      await rm(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("imports tokens from W3C DTCG, Figma Variables, and CSS custom properties", async () => {
+    // 1. W3C DTCG
+    const dtcg = parseDtcgTokens(
+      JSON.stringify({
+        color: {
+          $type: "color",
+          brand: {
+            $value: "#2563EB",
+            $description: "Primary brand blue",
+            $extensions: { modes: { light: "#2563EB", dark: "#60A5FA" } },
+          },
+        },
+        space: {
+          $type: "dimension",
+          lg: { $value: "24px" },
+        },
+      }),
+    );
+    expect(dtcg.tokens["color.brand"]).toEqual({
+      type: "color",
+      value: { light: "#2563EB", dark: "#60A5FA" },
+      description: "Primary brand blue",
+    });
+    expect(dtcg.tokens["space.lg"]?.value).toBe(24);
+
+    // 2. Figma Variables REST API shape
+    const figma = parseFigmaVariables(
+      JSON.stringify({
+        meta: {
+          variableCollections: {
+            c1: {
+              modes: [
+                { modeId: "m1", name: "Light" },
+                { modeId: "m2", name: "Dark" },
+              ],
+            },
+          },
+          variables: {
+            v1: {
+              name: "color/accent",
+              resolvedType: "COLOR",
+              valuesByMode: {
+                m1: { r: 0, g: 0.4, b: 1, a: 1 },
+                m2: { r: 0.2, g: 0.6, b: 1, a: 1 },
+              },
+            },
+          },
+        },
+      }),
+    );
+    expect(figma.tokens["color.accent"]?.value).toEqual({
+      light: "#0066FF",
+      dark: "#3399FF",
+    });
+
+    // 3. CSS custom properties (:root + .dark)
+    const css = parseCssVariables(`
+      :root {
+        --ds-color-info: #0284C7;
+        --ds-space-xl: 32px;
+      }
+      .dark {
+        --ds-color-info: #38BDF8;
+      }
+    `);
+    expect(css.tokens["color.info"]?.value).toEqual({
+      light: "#0284C7",
+      dark: "#38BDF8",
+    });
+    expect(css.tokens["space.xl"]?.value).toBe(32);
+
+    // End-to-end import into a freshly initialized system
+    const tmpDir = await mkdtemp(path.join(os.tmpdir(), "stele-import-"));
+    try {
+      const dsDir = path.join(tmpDir, "ds");
+      await initDesignSystem(dsDir, { name: "Import Test DS" });
+      const cssFile = path.join(tmpDir, "tokens.css");
+      await writeFile(
+        cssFile,
+        `:root { --ds-color-info: #0284C7; }\n.dark { --ds-color-info: #38BDF8; }\n`,
+        "utf8",
+      );
+
+      const res = await importTokensIntoSystem(dsDir, {
+        format: "css",
+        sourceFile: cssFile,
+        tier: "semantic",
+      });
+      expect(res.written).toBe(true);
+      expect(res.importedCount).toBe(1);
+      expect(res.validation.valid).toBe(true);
+
+      const reloaded = await loadDesignSystem(dsDir);
+      expect(reloaded.tokens.some((t) => t.path === "color.info")).toBe(true);
     } finally {
       await rm(tmpDir, { recursive: true, force: true });
     }

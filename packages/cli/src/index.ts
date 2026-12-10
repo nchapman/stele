@@ -7,9 +7,12 @@ import {
   auditSnippet,
   emitPlatformArtifacts,
   getParityMatrix,
+  importTokensIntoSystem,
   initDesignSystem,
   loadDesignSystem,
   resolveSystemDir,
+  type ImportFormat,
+  type TokenTier,
 } from "@stele/core";
 import { createSteleMcpServer } from "@stele/mcp";
 
@@ -18,6 +21,7 @@ function printHelp() {
 
 Usage:
   stele init     <dir> [--name <name>] [--platforms web,ios,android,figma] [--themes light,dark] [--force]
+  stele import   <file> --from <dtcg|figma|css> [--tier primitive|semantic|component] [--system <dir>] [--dry-run]
   stele validate [--system <dir>]
   stele build    [--system <dir>] [--out <dir>] [--platform <id>]
   stele parity   [--system <dir>]
@@ -43,6 +47,9 @@ async function run() {
       platforms: { type: "string" },
       themes: { type: "string" },
       force: { type: "boolean", short: "f" },
+      from: { type: "string" },
+      tier: { type: "string" },
+      "dry-run": { type: "boolean" },
     },
     allowPositionals: true,
   });
@@ -76,6 +83,38 @@ async function run() {
   }
 
   const systemDir = resolveSystemDir(values.system);
+
+  if (command === "import") {
+    const sourceFile = positionals[0];
+    const from = values.from as ImportFormat | undefined;
+    if (!sourceFile || !from || !["dtcg", "figma", "css"].includes(from)) {
+      console.error(
+        "Usage: stele import <file> --from <dtcg|figma|css> [--tier primitive|semantic|component] [--system <dir>] [--dry-run]",
+      );
+      process.exitCode = 1;
+      return;
+    }
+    const tier = (values.tier ?? "semantic") as TokenTier;
+    const result = await importTokensIntoSystem(systemDir, {
+      format: from,
+      sourceFile,
+      tier,
+      dryRun: values["dry-run"],
+    });
+    console.log(
+      `Imported ${result.importedCount} token(s) from ${from} into ${result.targetFile} (${result.written ? "written" : values["dry-run"] ? "dry-run" : "blocked by validation"})`,
+    );
+    for (const w of result.warnings) {
+      console.warn(`  [WARN] ${w}`);
+    }
+    if (!result.validation.valid) {
+      for (const e of result.validation.errors) {
+        console.error(`  [ERROR] ${e.code}: ${e.message}`);
+      }
+      process.exitCode = 1;
+    }
+    return;
+  }
 
   switch (command) {
     case "validate": {

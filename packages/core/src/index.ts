@@ -9,6 +9,7 @@ export * from "./emitters.js";
 export * from "./auditor.js";
 export * from "./proposals.js";
 export * from "./init.js";
+export * from "./importers.js";
 
 /**
  * Resolves the active design system directory in priority order:

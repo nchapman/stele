@@ -63,7 +63,7 @@ Focus: Make it effortless for any team (DuckDuckGo or external OSS users) to loa
   - `stele init ./my-ds --platforms web,ios,android,figma` creates a valid `stele.config.json` + starter token/component files that pass `stele validate --system ./my-ds`.
   - Refuses to overwrite non-empty directories unless `--force` is passed.
 
-### [ ] M2.2 — Token Importers (W3C DTCG, Figma Variables JSON, CSS/Tailwind)
+### [x] M2.2 — Token Importers (W3C DTCG, Figma Variables JSON, CSS/Tailwind)
 - **Goal**: Add deterministic importers in `@stele/core` and CLI (`stele import --from <dtcg|figma|css> <file>`) so teams can bootstrap or sync real tokens into Stele without hand-authoring JSON.
 - **Scope**: new `packages/core/src/importers/*`, `packages/cli/src/index.ts`, unit tests with realistic fixtures
 - **Acceptance criteria**:
