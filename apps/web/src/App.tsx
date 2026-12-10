@@ -27,7 +27,15 @@ const NAV_ITEMS = [
   { id: "proposals", label: "Proposals & Audit", icon: GitPullRequest },
 ] as const;
 
+interface AvailableSystem {
+  id: string;
+  name: string;
+  version: string;
+}
+
 export function App() {
+  const [availableSystems, setAvailableSystems] = useState<AvailableSystem[]>([]);
+  const [selectedSystemId, setSelectedSystemId] = useState<string>("");
   const [data, setData] = useState<SystemApiPayload | null>(null);
   const [artifacts, setArtifacts] = useState<EmittedArtifact[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -36,8 +44,33 @@ export function App() {
   const [platform, setPlatform] = useState<string>("web");
 
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
+    document.documentElement.classList.toggle(
+      "dark",
+      theme === "dark" || theme === "high-contrast",
+    );
   }, [theme]);
+
+  useEffect(() => {
+    async function loadSystemsList() {
+      try {
+        const res = await fetch("/api/systems");
+        const contentType = res.headers.get("content-type") ?? "";
+        if (res.ok && contentType.includes("application/json")) {
+          const payload = (await res.json()) as {
+            defaultId: string | null;
+            systems: AvailableSystem[];
+          };
+          setAvailableSystems(payload.systems);
+          if (payload.defaultId) {
+            setSelectedSystemId(payload.defaultId);
+          }
+        }
+      } catch {
+        // Static build fallback — single system
+      }
+    }
+    void loadSystemsList();
+  }, []);
 
   useEffect(() => {
     async function fetchJsonWithFallback<T>(
@@ -59,9 +92,12 @@ export function App() {
     }
 
     async function load() {
+      const qs = selectedSystemId
+        ? `?system=${encodeURIComponent(selectedSystemId)}`
+        : "";
       try {
         const sysData = await fetchJsonWithFallback<SystemApiPayload>(
-          "/api/system",
+          `/api/system${qs}`,
           "/stele-snapshot.json",
         );
         setData(sysData);
@@ -71,7 +107,7 @@ export function App() {
         try {
           const artData = await fetchJsonWithFallback<{
             artifacts: EmittedArtifact[];
-          }>("/api/artifacts", "/stele-artifacts.json");
+          }>(`/api/artifacts${qs}`, "/stele-artifacts.json");
           setArtifacts(artData.artifacts);
         } catch {
           // Artifacts are optional if unavailable
@@ -81,7 +117,7 @@ export function App() {
       }
     }
     void load();
-  }, []);
+  }, [selectedSystemId]);
 
   if (error) {
     return (
@@ -114,6 +150,20 @@ export function App() {
                 {data.config.name} · v{data.config.version}
               </div>
             </div>
+            {availableSystems.length > 1 && (
+              <select
+                aria-label="Design System"
+                value={selectedSystemId || data.config.id}
+                onChange={(e) => setSelectedSystemId(e.target.value)}
+                className="ml-2 h-8 rounded-md border border-input bg-background px-2.5 text-xs font-medium"
+              >
+                {availableSystems.map((sys) => (
+                  <option key={sys.id} value={sys.id}>
+                    {sys.name} (v{sys.version})
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-3">

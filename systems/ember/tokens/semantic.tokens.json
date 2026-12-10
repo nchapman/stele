@@ -1,0 +1,97 @@
+{
+  "tier": "semantic",
+  "description": "Ember semantic tokens across Light, Dark, and High-Contrast themes.",
+  "tokens": {
+    "color.background": {
+      "type": "color",
+      "value": {
+        "light": "{palette.stone.50}",
+        "dark": "{palette.stone.900}",
+        "high-contrast": "{palette.black}"
+      },
+      "description": "Primary page background"
+    },
+    "color.foreground": {
+      "type": "color",
+      "value": {
+        "light": "{palette.stone.900}",
+        "dark": "{palette.stone.50}",
+        "high-contrast": "{palette.white}"
+      },
+      "description": "Primary reading ink"
+    },
+    "color.card": {
+      "type": "color",
+      "value": {
+        "light": "{palette.white}",
+        "dark": "{palette.stone.800}",
+        "high-contrast": "{palette.black}"
+      },
+      "description": "Elevated editorial card surface"
+    },
+    "color.card.foreground": {
+      "type": "color",
+      "value": {
+        "light": "{palette.stone.900}",
+        "dark": "{palette.stone.50}",
+        "high-contrast": "{palette.white}"
+      },
+      "description": "Card text ink"
+    },
+    "color.primary": {
+      "type": "color",
+      "value": {
+        "light": "{palette.ember.600}",
+        "dark": "{palette.ember.400}",
+        "high-contrast": "{palette.amber.300}"
+      },
+      "description": "Primary terracotta/amber CTA fill"
+    },
+    "color.primary.foreground": {
+      "type": "color",
+      "value": {
+        "light": "{palette.white}",
+        "dark": "{palette.stone.900}",
+        "high-contrast": "{palette.black}"
+      },
+      "description": "Label on primary fill"
+    },
+    "color.muted": {
+      "type": "color",
+      "value": {
+        "light": "{palette.stone.100}",
+        "dark": "{palette.stone.800}",
+        "high-contrast": "{palette.black}"
+      },
+      "description": "Subtle secondary surface"
+    },
+    "color.muted.foreground": {
+      "type": "color",
+      "value": {
+        "light": "{palette.stone.600}",
+        "dark": "{palette.stone.200}",
+        "high-contrast": "{palette.white}"
+      },
+      "description": "Secondary metadata ink"
+    },
+    "color.border": {
+      "type": "color",
+      "value": {
+        "light": "{palette.stone.200}",
+        "dark": "{palette.stone.600}",
+        "high-contrast": "{palette.white}"
+      },
+      "description": "Card and input hairline border"
+    },
+    "radius.control": {
+      "type": "dimension",
+      "value": "{scale.radius.md}",
+      "description": "Crisp button corner radius"
+    },
+    "radius.card": {
+      "type": "dimension",
+      "value": "{scale.radius.lg}",
+      "description": "Editorial card corner radius"
+    }
+  }
+}

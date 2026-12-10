@@ -660,4 +660,28 @@ describe("@stele/core", () => {
       await rm(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it("loads and compiles the second sample system (systems/ember) with 3 themes and zero starter leakage", async () => {
+    const emberDir = path.resolve(STARTER_DIR, "..", "ember");
+    const ember = await loadDesignSystem(emberDir);
+    expect(ember.config.id).toBe("ember-editorial");
+    expect(ember.config.themes).toEqual(["light", "dark", "high-contrast"]);
+    expect(ember.validation.valid).toBe(true);
+    expect(ember.validation.errors).toHaveLength(0);
+    expect(ember.contrastChecks).toHaveLength(9); // 3 pairs x 3 themes
+    expect(ember.contrastChecks.every((c) => c.passes)).toBe(true);
+
+    const artifacts = emitPlatformArtifacts(ember);
+    expect(artifacts.map((a) => a.path)).toEqual([
+      "web/tokens.css",
+      "web/tokens.ts",
+      "ios/SteleTokens.swift",
+      "android/SteleTokens.kt",
+      "figma/figma-variables.json",
+    ]);
+    const css = artifacts.find((a) => a.path === "web/tokens.css")!.content;
+    expect(css).toContain("--ember-color-primary");
+    expect(css).toContain('[data-theme="high-contrast"]');
+    expect(css).not.toContain("--ds-");
+  });
 });

@@ -72,7 +72,7 @@ Focus: Make it effortless for any team (DuckDuckGo or external OSS users) to loa
   - **CSS custom properties importer**: Extracts `:root` and `.dark` / `[data-theme="dark"]` variables from a CSS file (e.g., an existing shadcn `globals.css`) into semantic tokens.
   - Round-trip test: exporting with `emitFigmaVariables` and importing back produces equivalent tokens.
 
-### [ ] M2.3 — Live System Switcher & Multi-System Config in `@stele/web`
+### [x] M2.3 — Live System Switcher & Multi-System Config in `@stele/web`
 - **Goal**: Allow running `@stele/web` against any local system directory (or switching between multiple systems in `systems/*`) and display the active `rootDir` clearly in the UI.
 - **Scope**: `apps/web/vite-plugin-stele.ts`, `apps/web/src/App.tsx`
 - **Acceptance criteria**:

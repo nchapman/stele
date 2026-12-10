@@ -1,0 +1,34 @@
+{
+  "id": "card",
+  "name": "Card",
+  "category": "surfaces",
+  "status": "canonical",
+  "version": "1.2.0",
+  "description": "Warm paper-toned editorial story container.",
+  "anatomy": [
+    { "part": "container", "description": "Bordered surface using color.card" },
+    { "part": "body", "description": "Story headline, summary, and CTA" }
+  ],
+  "variants": ["default"],
+  "sizes": ["md"],
+  "states": ["default"],
+  "props": [],
+  "tokens": ["color.card", "color.card.foreground", "color.border", "radius.card"],
+  "accessibility": {
+    "role": "region",
+    "minTouchTarget": {},
+    "keyboard": [],
+    "screenReader": "Use semantic heading levels inside cards."
+  },
+  "guidelines": {
+    "do": ["Use crisp hairline borders on High-Contrast theme."],
+    "dont": ["Do not nest cards inside cards."]
+  },
+  "platformDivergences": [],
+  "platforms": {
+    "web": { "status": "stable", "version": "1.2.0", "symbol": "EmberCard", "importPath": "@ember/ui/card" },
+    "ios": { "status": "stable", "version": "1.2.0", "symbol": "EmberCard", "importPath": "EmberUI" },
+    "android": { "status": "stable", "version": "1.2.0", "symbol": "EmberCard", "importPath": "com.ember.designsystem.EmberCard" },
+    "figma": { "status": "stable", "version": "1.2.0", "symbol": "Ember / Card", "componentKey": "figma:ember:card" }
+  }
+}

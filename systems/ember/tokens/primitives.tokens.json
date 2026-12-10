@@ -1,0 +1,19 @@
+{
+  "tier": "primitive",
+  "description": "Ember warm stone and terracotta color & dimension primitives.",
+  "tokens": {
+    "palette.white": { "type": "color", "value": "#FFFFFF", "description": "Pure white" },
+    "palette.black": { "type": "color", "value": "#000000", "description": "Pure black" },
+    "palette.stone.50": { "type": "color", "value": "#FAF8F5", "description": "Warm paper" },
+    "palette.stone.100": { "type": "color", "value": "#F2EDE6", "description": "Soft stone surface" },
+    "palette.stone.200": { "type": "color", "value": "#E2D9CE", "description": "Warm hairline border" },
+    "palette.stone.600": { "type": "color", "value": "#57534E", "description": "Muted stone ink" },
+    "palette.stone.800": { "type": "color", "value": "#292524", "description": "Deep stone card" },
+    "palette.stone.900": { "type": "color", "value": "#1C1917", "description": "Deep espresso ink" },
+    "palette.ember.600": { "type": "color", "value": "#C2410C", "description": "Terracotta primary (light)" },
+    "palette.ember.400": { "type": "color", "value": "#FB923C", "description": "Warm amber primary (dark)" },
+    "palette.amber.300": { "type": "color", "value": "#FCD34D", "description": "High-contrast gold accent" },
+    "scale.radius.md": { "type": "dimension", "value": 4, "description": "Crisp editorial radius" },
+    "scale.radius.lg": { "type": "dimension", "value": 8, "description": "Editorial card radius" }
+  }
+}

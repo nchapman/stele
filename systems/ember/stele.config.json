@@ -1,0 +1,67 @@
+{
+  "$schema": "https://stele.dev/schemas/config.v1.json",
+  "id": "ember-editorial",
+  "name": "Ember Editorial System",
+  "version": "1.2.0",
+  "description": "Warm terracotta & stone editorial design system with Light, Dark, and High-Contrast themes.",
+  "themes": ["light", "dark", "high-contrast"],
+  "defaultTheme": "light",
+  "platforms": [
+    {
+      "id": "web",
+      "name": "Web (React + CSS)",
+      "kind": "code",
+      "language": "typescript",
+      "unit": "px",
+      "tokenPrefix": "--ember-",
+      "packageName": "@ember/tokens"
+    },
+    {
+      "id": "ios",
+      "name": "iOS (SwiftUI)",
+      "kind": "code",
+      "language": "swift",
+      "unit": "pt",
+      "tokenPrefix": "Ember",
+      "packageName": "EmberUI"
+    },
+    {
+      "id": "android",
+      "name": "Android (Jetpack Compose)",
+      "kind": "code",
+      "language": "kotlin",
+      "unit": "dp",
+      "tokenPrefix": "Ember",
+      "packageName": "com.ember.designsystem"
+    },
+    {
+      "id": "figma",
+      "name": "Figma",
+      "kind": "design",
+      "language": "json",
+      "unit": "px",
+      "tokenPrefix": "",
+      "packageName": "Figma / Ember UI Kit"
+    }
+  ],
+  "contrastPairs": [
+    {
+      "name": "Body text on canvas",
+      "foreground": "color.foreground",
+      "background": "color.background",
+      "minRatio": 4.5
+    },
+    {
+      "name": "Primary CTA label",
+      "foreground": "color.primary.foreground",
+      "background": "color.primary",
+      "minRatio": 4.5
+    },
+    {
+      "name": "Card body text",
+      "foreground": "color.card.foreground",
+      "background": "color.card",
+      "minRatio": 4.5
+    }
+  ]
+}

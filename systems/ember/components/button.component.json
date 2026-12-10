@@ -1,0 +1,69 @@
+{
+  "id": "button",
+  "name": "Button",
+  "category": "actions",
+  "status": "canonical",
+  "version": "1.2.0",
+  "description": "Terracotta editorial action trigger with crisp 4px corners.",
+  "anatomy": [
+    { "part": "surface", "description": "Solid or outlined action surface" },
+    { "part": "label", "description": "Short verb-first CTA label" }
+  ],
+  "variants": ["default", "outline", "ghost"],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["default", "hover", "focused", "disabled"],
+  "props": [
+    {
+      "name": "variant",
+      "type": "'default' | 'outline' | 'ghost'",
+      "default": "'default'",
+      "description": "Visual prominence"
+    }
+  ],
+  "tokens": [
+    "color.primary",
+    "color.primary.foreground",
+    "color.border",
+    "radius.control"
+  ],
+  "accessibility": {
+    "role": "button",
+    "minTouchTarget": { "ios": "44x44pt", "android": "48x48dp", "web": "40px height" },
+    "keyboard": ["Enter activates", "Space activates"],
+    "screenReader": "Announce action label and disabled state."
+  },
+  "guidelines": {
+    "do": ["Use Ember primary for the single main editorial CTA."],
+    "dont": ["Do not mix rounded-full pill buttons with Ember's 4px editorial radius."]
+  },
+  "platformDivergences": [],
+  "platforms": {
+    "web": {
+      "status": "stable",
+      "version": "1.2.0",
+      "symbol": "EmberButton",
+      "importPath": "@ember/ui/button",
+      "snippet": "<EmberButton variant=\"default\">Subscribe</EmberButton>"
+    },
+    "ios": {
+      "status": "stable",
+      "version": "1.2.0",
+      "symbol": "EmberButton",
+      "importPath": "EmberUI",
+      "snippet": "EmberButton(\"Subscribe\") { }"
+    },
+    "android": {
+      "status": "beta",
+      "version": "1.1.0",
+      "symbol": "EmberButton",
+      "importPath": "com.ember.designsystem.EmberButton",
+      "snippet": "EmberButton(text = \"Subscribe\", onClick = { })"
+    },
+    "figma": {
+      "status": "stable",
+      "version": "1.2.0",
+      "symbol": "Ember / Button",
+      "componentKey": "figma:ember:button"
+    }
+  }
+}
