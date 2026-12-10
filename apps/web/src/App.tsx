@@ -96,9 +96,10 @@ export function App() {
         ? `?system=${encodeURIComponent(selectedSystemId)}`
         : "";
       try {
+        const base = import.meta.env.BASE_URL;
         const sysData = await fetchJsonWithFallback<SystemApiPayload>(
           `/api/system${qs}`,
-          "/stele-snapshot.json",
+          `${base}stele-snapshot.json`,
         );
         setData(sysData);
         setTheme(sysData.config.defaultTheme);
@@ -107,7 +108,7 @@ export function App() {
         try {
           const artData = await fetchJsonWithFallback<{
             artifacts: EmittedArtifact[];
-          }>(`/api/artifacts${qs}`, "/stele-artifacts.json");
+          }>(`/api/artifacts${qs}`, `${base}stele-artifacts.json`);
           setArtifacts(artData.artifacts);
         } catch {
           // Artifacts are optional if unavailable
