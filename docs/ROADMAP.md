@@ -24,7 +24,7 @@ See `docs/PLAN.md` for system architecture and `AGENTS.md` for repo invariants a
 
 Focus: Make the web browser feel like a real, living design system portal and expand canonical coverage.
 
-### [ ] M1.1 — Interactive Web Component Playground in `@stele/web`
+### [x] M1.1 — Interactive Web Component Playground in `@stele/web`
 - **Goal**: Render live interactive previews of starter components (`Button`, `Input`, `Card`, `Badge`, `Switch`, `Dialog`) inside `ComponentsView` styled directly by the active system's resolved tokens (reacting live to the Light/Dark theme toggle).
 - **Scope**: `apps/web/src/components/ComponentsView.tsx`, new `apps/web/src/components/previews/*`
 - **Acceptance criteria**:

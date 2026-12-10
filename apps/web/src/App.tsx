@@ -187,7 +187,7 @@ export function App() {
           />
         )}
         {activeTab === "components" && (
-          <ComponentsView data={data} platform={platform} />
+          <ComponentsView data={data} platform={platform} theme={theme} />
         )}
         {activeTab === "parity" && <ParityView data={data} />}
         {activeTab === "guidelines" && (

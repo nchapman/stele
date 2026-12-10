@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { CheckCircle2, XCircle, ExternalLink, AlertCircle } from "lucide-react";
 import type { SystemApiPayload } from "../types.js";
+import { ComponentPlayground } from "./previews/ComponentPlayground.js";
 
 interface ComponentsViewProps {
   data: SystemApiPayload;
   platform: string;
+  theme: string;
 }
 
-export function ComponentsView({ data, platform }: ComponentsViewProps) {
+export function ComponentsView({ data, platform, theme }: ComponentsViewProps) {
   const [selectedId, setSelectedId] = useState(data.components[0]?.id ?? "");
   const component =
     data.components.find((c) => c.id === selectedId) ?? data.components[0];
@@ -21,6 +23,9 @@ export function ComponentsView({ data, platform }: ComponentsViewProps) {
   }
 
   const activeBinding = component.platforms[platform];
+  const webTokenPrefix = data.config.platforms.find(
+    (p) => p.id === "web",
+  )?.tokenPrefix;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
@@ -119,6 +124,13 @@ export function ComponentsView({ data, platform }: ComponentsViewProps) {
             </div>
           </div>
         </div>
+
+        <ComponentPlayground
+          component={component}
+          tokens={data.tokens}
+          theme={theme}
+          webTokenPrefix={webTokenPrefix}
+        />
 
         <div className="rounded-xl border border-zinc-200 bg-white p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
