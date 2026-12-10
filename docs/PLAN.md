@@ -73,6 +73,8 @@ Pushes are split into three lanes so teams get GitHub governance without PR fati
 
 ## Phased Roadmap
 
+> For detailed, agent-ready work packages with task IDs, file scopes, and acceptance criteria, see **[`docs/ROADMAP.md`](./ROADMAP.md)**.
+
 ### Phase 1 — Foundation, Core Engine, CLI & MCP (Scaffolded Now)
 - [x] Monorepo architecture (`@stele/core`, `@stele/mcp`, `@stele/cli`, `@stele/web`)
 - [x] Reusable starter design system (`systems/starter/`, shadcn-inspired, Web + iOS + Android + Figma)
