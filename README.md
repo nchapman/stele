@@ -2,6 +2,8 @@
 
 **An AI-native, cross-platform design system platform** — Git-backed source of truth, deterministic multi-platform token compiler & WCAG validator, stdio MCP server for coding/design agents, CLI, and interactive web browser.
 
+**[Live Demo (GitHub Pages) →](https://nchapman.github.io/stele/)**
+
 Stele keeps the **engine** (`packages/*`, `apps/*`) completely separate from your **design system data** (`systems/*`). Point it at any design system directory with `STELE_SYSTEM_DIR`—zero hardcoded brands, themes, or platforms.
 
 ---
