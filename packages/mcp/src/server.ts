@@ -248,7 +248,7 @@ export function createSteleMcpServer(systemDir?: string): McpServer {
     "stele_propose_change",
     {
       description:
-        "Validate a proposed design system change (new/updated token or platform component binding), compute WCAG contrast & cross-platform blast radius, and prepare or publish a GitHub Pull Request.",
+        "Validate a proposed design system change (token, component spec, platform binding, UX pattern, or ADR), compute WCAG contrast & cross-platform blast radius, and prepare or publish a GitHub Pull Request.",
       inputSchema: z.object({
         title: z.string().min(3).describe("Short imperative PR title"),
         rationale: z

@@ -42,7 +42,7 @@ Focus: Make the web browser feel like a real, living design system portal and ex
   - Emits typography (`fontSize`, `fontWeight`, `fontFamily`) and motion (`duration`) tokens cleanly on Web, iOS, Android, and Windows.
   - Resolver ↔ emitter parity tests cover every supported platform.
 
-### [ ] M1.3 — Component & Pattern Authoring Proposals (`stele_propose_change`)
+### [x] M1.3 — Component & Pattern Authoring Proposals (`stele_propose_change`)
 - **Goal**: Extend `ProposalOperationSchema` and `buildProposal` beyond tokens and platform bindings so agents can also propose new/updated component specs, UX patterns, and ADRs via GitHub PRs.
 - **Scope**: `packages/core/src/schemas.ts`, `packages/core/src/proposals.ts`, `packages/mcp/src/server.ts`, `packages/core/src/core.test.ts`, `packages/mcp/src/server.test.ts`
 - **Acceptance criteria**:

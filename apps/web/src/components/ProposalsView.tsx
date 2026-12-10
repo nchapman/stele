@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import type { AuditResult, ProposalPreview, SystemApiPayload } from "../types.js";
 
@@ -35,11 +36,20 @@ export function ProposalsView({ data, platform }: ProposalsViewProps) {
     (t) => t.tier === "semantic" && t.type === "color" && !t.deprecated,
   );
 
+  const [proposalMode, setProposalMode] = useState<string>("token");
   const [tokenPath, setTokenPath] = useState(
     semanticColors[0]?.path ?? "color.primary",
   );
   const [lightValue, setLightValue] = useState("#2563EB");
   const [darkValue, setDarkValue] = useState("#3B82F6");
+  const [bindingComponentId, setBindingComponentId] = useState(
+    data.components[0]?.id ?? "dialog",
+  );
+  const [bindingStatus, setBindingStatus] = useState<
+    "stable" | "beta" | "planned" | "divergent" | "deprecated"
+  >("stable");
+  const [bindingVersion, setBindingVersion] = useState("1.0.0");
+  const [bindingSymbol, setBindingSymbol] = useState("DsDialog");
   const [rationale, setRationale] = useState(
     "Align primary accent across Web, iOS, and Android while preserving WCAG AA contrast.",
   );
@@ -56,27 +66,49 @@ export function ProposalsView({ data, platform }: ProposalsViewProps) {
     setProposalError(null);
     try {
       const existing = data.tokens.find((t) => t.path === tokenPath);
+      const payload =
+        proposalMode === "token"
+          ? {
+              title: `Update ${tokenPath} values`,
+              rationale,
+              author: "web-ui-preview",
+              source: "web-ui",
+              operations: [
+                {
+                  kind: "upsert_token",
+                  tier: "semantic",
+                  tokenPath,
+                  entry: {
+                    type: "color",
+                    value: { light: lightValue, dark: darkValue },
+                    description: existing?.description ?? "Proposed semantic token",
+                  },
+                },
+              ],
+            }
+          : {
+              title: `Update ${bindingComponentId} binding on ${platform}`,
+              rationale,
+              author: "web-ui-preview",
+              source: "web-ui",
+              operations: [
+                {
+                  kind: "update_platform_binding",
+                  componentId: bindingComponentId,
+                  platform,
+                  binding: {
+                    status: bindingStatus,
+                    version: bindingVersion,
+                    symbol: bindingSymbol,
+                  },
+                },
+              ],
+            };
+
       const res = await fetch("/api/propose", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: `Update ${tokenPath} values`,
-          rationale,
-          author: "web-ui-preview",
-          source: "web-ui",
-          operations: [
-            {
-              kind: "upsert_token",
-              tier: "semantic",
-              tokenPath,
-              entry: {
-                type: "color",
-                value: { light: lightValue, dark: darkValue },
-                description: existing?.description ?? "Proposed semantic token",
-              },
-            },
-          ],
-        }),
+        body: JSON.stringify(payload),
       });
       const json = (await res.json()) as ProposalPreview & { error?: string };
       if (!res.ok) {
@@ -128,44 +160,115 @@ export function ProposalsView({ data, platform }: ProposalsViewProps) {
         </CardHeader>
 
         <CardContent className="space-y-3 text-xs">
-          <div>
-            <label className="block font-medium">Semantic Color Token</label>
-            <select
-              value={tokenPath}
-              onChange={(e) => setTokenPath(e.target.value)}
-              className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-xs"
-            >
-              {semanticColors.map((t) => (
-                <option key={t.path} value={t.path}>
-                  {t.path} (current: {String(t.resolvedByTheme["light"])} /{" "}
-                  {String(t.resolvedByTheme["dark"])})
-                </option>
-              ))}
-            </select>
-          </div>
+          <Tabs value={proposalMode} onValueChange={setProposalMode}>
+            <TabsList>
+              <TabsTrigger value="token">Token Change</TabsTrigger>
+              <TabsTrigger value="binding">Component Binding ({platform})</TabsTrigger>
+            </TabsList>
+          </Tabs>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block font-medium">
-                Light Value (hex or {"{alias}"})
-              </label>
-              <Input
-                value={lightValue}
-                onChange={(e) => setLightValue(e.target.value)}
-                className="mt-1 font-mono text-xs"
-              />
-            </div>
-            <div>
-              <label className="block font-medium">
-                Dark Value (hex or {"{alias}"})
-              </label>
-              <Input
-                value={darkValue}
-                onChange={(e) => setDarkValue(e.target.value)}
-                className="mt-1 font-mono text-xs"
-              />
-            </div>
-          </div>
+          {proposalMode === "token" ? (
+            <>
+              <div>
+                <label className="block font-medium">Semantic Color Token</label>
+                <select
+                  value={tokenPath}
+                  onChange={(e) => setTokenPath(e.target.value)}
+                  className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-xs"
+                >
+                  {semanticColors.map((t) => (
+                    <option key={t.path} value={t.path}>
+                      {t.path} (current: {String(t.resolvedByTheme["light"])} /{" "}
+                      {String(t.resolvedByTheme["dark"])})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-medium">
+                    Light Value (hex or {"{alias}"})
+                  </label>
+                  <Input
+                    value={lightValue}
+                    onChange={(e) => setLightValue(e.target.value)}
+                    className="mt-1 font-mono text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-medium">
+                    Dark Value (hex or {"{alias}"})
+                  </label>
+                  <Input
+                    value={darkValue}
+                    onChange={(e) => setDarkValue(e.target.value)}
+                    className="mt-1 font-mono text-xs"
+                  />
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-medium">Component</label>
+                  <select
+                    value={bindingComponentId}
+                    onChange={(e) => setBindingComponentId(e.target.value)}
+                    className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-xs"
+                  >
+                    {data.components.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} ({c.id})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-medium">Status</label>
+                  <select
+                    value={bindingStatus}
+                    onChange={(e) =>
+                      setBindingStatus(
+                        e.target.value as
+                          | "stable"
+                          | "beta"
+                          | "planned"
+                          | "divergent"
+                          | "deprecated",
+                      )
+                    }
+                    className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-xs"
+                  >
+                    <option value="stable">stable</option>
+                    <option value="beta">beta</option>
+                    <option value="planned">planned</option>
+                    <option value="divergent">divergent</option>
+                    <option value="deprecated">deprecated</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-medium">Native Symbol</label>
+                  <Input
+                    value={bindingSymbol}
+                    onChange={(e) => setBindingSymbol(e.target.value)}
+                    className="mt-1 font-mono text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-medium">Version</label>
+                  <Input
+                    value={bindingVersion}
+                    onChange={(e) => setBindingVersion(e.target.value)}
+                    className="mt-1 font-mono text-xs"
+                  />
+                </div>
+              </div>
+            </>
+          )}
 
           <div>
             <label className="block font-medium">Rationale</label>

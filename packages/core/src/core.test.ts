@@ -413,4 +413,106 @@ describe("@stele/core", () => {
     expect(gap.issueTitle).toContain("[System Gap][android]");
     expect(gap.labels).toContain("platform:android");
   });
+
+  it("supports proposing new components, patterns, and ADRs and blocks invalid component token refs", async () => {
+    const system = await loadDesignSystem(STARTER_DIR);
+
+    const validSpecProposal = buildProposal(system, {
+      title: "Add Toast component, notification pattern, and ADR",
+      rationale: "Standardize non-blocking feedback across Web, iOS, and Android.",
+      author: "design-agent",
+      source: "figma-mcp",
+      operations: [
+        {
+          kind: "upsert_component",
+          component: {
+            id: "toast",
+            name: "Toast",
+            category: "feedback",
+            status: "proposed",
+            version: "0.1.0",
+            description: "Transient non-blocking status notification.",
+            anatomy: [{ part: "surface", description: "Floating toast container" }],
+            variants: ["default", "destructive"],
+            sizes: ["md"],
+            states: ["open", "closed"],
+            props: [],
+            tokens: ["color.popover", "color.popover.foreground", "radius.card"],
+            accessibility: {
+              role: "status",
+              minTouchTarget: {},
+              keyboard: ["Escape dismisses"],
+              screenReader: "Announce politely via aria-live='polite'.",
+            },
+            guidelines: { do: ["Keep messages under 12 words."], dont: [] },
+            platformDivergences: [],
+            platforms: {
+              web: { status: "beta", version: "0.1.0", symbol: "Toast" },
+            },
+          },
+        },
+        {
+          kind: "upsert_pattern",
+          pattern: {
+            id: "notifications",
+            title: "Transient Notifications",
+            category: "feedback",
+            platforms: ["web", "ios", "android"],
+            components: ["toast"],
+            summary: "Use Toast for brief confirmations.",
+            rules: ["Auto-dismiss after 4 seconds unless an Undo action is present."],
+            platformNotes: {},
+          },
+        },
+        {
+          kind: "upsert_decision",
+          decision: {
+            id: "003-toast-duration",
+            title: "Standardize Toast Auto-Dismiss Duration",
+            status: "proposed",
+            date: "2026-03-01",
+            platforms: ["web", "ios", "android"],
+            context: "Inconsistent toast durations across apps.",
+            decision: "Default to 4s auto-dismiss; pause on hover/focus.",
+            consequences: ["Consistent reading time across platforms."],
+          },
+        },
+      ],
+    });
+
+    expect(validSpecProposal.validation.valid).toBe(true);
+    expect(validSpecProposal.filePatches.map((p) => p.filePath)).toEqual([
+      "components/toast.component.json",
+      "patterns/notifications.pattern.json",
+      "decisions/003-toast-duration.adr.json",
+    ]);
+    expect(validSpecProposal.prBody).toContain("## Spec & Guideline Changes");
+    expect(validSpecProposal.prBody).toContain("`toast` (added)");
+
+    // Invalid component referencing a non-existent token must fail validation
+    const invalidCompProposal = buildProposal(system, {
+      title: "Add broken component",
+      rationale: "Testing token reference validation on component proposals.",
+      author: "coding-agent",
+      source: "coding-agent",
+      operations: [
+        {
+          kind: "upsert_component",
+          component: {
+            ...system.components[0]!,
+            id: "broken-widget",
+            name: "Broken Widget",
+            tokens: ["color.does.not.exist"],
+          },
+        },
+      ],
+    });
+
+    expect(invalidCompProposal.validation.valid).toBe(false);
+    expect(
+      invalidCompProposal.validation.errors.some(
+        (e) => e.code === "MISSING_COMPONENT_TOKEN",
+      ),
+    ).toBe(true);
+  });
 });

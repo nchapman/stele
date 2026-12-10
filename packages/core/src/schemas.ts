@@ -141,8 +141,13 @@ export const ComponentPlatformBindingSchema = z.object({
 });
 export type ComponentPlatformBinding = z.infer<typeof ComponentPlatformBindingSchema>;
 
+export const SafeIdSchema = z
+  .string()
+  .min(1)
+  .regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/, "ID must start with an alphanumeric character and contain only letters, digits, hyphens, or underscores");
+
 export const ComponentSpecSchema = z.object({
-  id: z.string().min(1),
+  id: SafeIdSchema,
   name: z.string().min(1),
   category: z.string().min(1),
   status: z.enum(["experimental", "proposed", "canonical", "deprecated"]).default("canonical"),
@@ -192,7 +197,7 @@ export const ComponentSpecSchema = z.object({
 export type ComponentSpec = z.infer<typeof ComponentSpecSchema>;
 
 export const PatternSpecSchema = z.object({
-  id: z.string().min(1),
+  id: SafeIdSchema,
   title: z.string().min(1),
   category: z.string().min(1),
   platforms: z.array(z.string()).default([]),
@@ -204,7 +209,7 @@ export const PatternSpecSchema = z.object({
 export type PatternSpec = z.infer<typeof PatternSpecSchema>;
 
 export const DecisionSpecSchema = z.object({
-  id: z.string().min(1),
+  id: SafeIdSchema,
   title: z.string().min(1),
   status: z.enum(["proposed", "accepted", "superseded", "deprecated"]),
   date: z.string(),
@@ -229,9 +234,27 @@ export const ComponentBindingChangeSchema = z.object({
   binding: ComponentPlatformBindingSchema,
 });
 
+export const ComponentUpsertChangeSchema = z.object({
+  kind: z.literal("upsert_component"),
+  component: ComponentSpecSchema,
+});
+
+export const PatternUpsertChangeSchema = z.object({
+  kind: z.literal("upsert_pattern"),
+  pattern: PatternSpecSchema,
+});
+
+export const DecisionUpsertChangeSchema = z.object({
+  kind: z.literal("upsert_decision"),
+  decision: DecisionSpecSchema,
+});
+
 export const ProposalOperationSchema = z.discriminatedUnion("kind", [
   TokenChangeOperationSchema,
   ComponentBindingChangeSchema,
+  ComponentUpsertChangeSchema,
+  PatternUpsertChangeSchema,
+  DecisionUpsertChangeSchema,
 ]);
 export type ProposalOperation = z.infer<typeof ProposalOperationSchema>;
 

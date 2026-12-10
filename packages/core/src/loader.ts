@@ -29,6 +29,8 @@ export interface DesignSystemSnapshot {
   config: SteleConfig;
   tokenFiles: Array<{ file: string; data: TokenFile }>;
   componentFiles: Record<string, string>;
+  patternFiles: Record<string, string>;
+  decisionFiles: Record<string, string>;
   tokens: ResolvedToken[];
   tokenMap: Map<string, ResolvedToken>;
   components: ComponentSpec[];
@@ -104,6 +106,8 @@ export function buildDesignSystemFromData(input: {
   config: SteleConfig;
   tokenFiles: Array<{ file: string; data: TokenFile }>;
   componentFiles?: Record<string, string>;
+  patternFiles?: Record<string, string>;
+  decisionFiles?: Record<string, string>;
   components: ComponentSpec[];
   patterns: PatternSpec[];
   decisions: DecisionSpec[];
@@ -228,12 +232,22 @@ export function buildDesignSystemFromData(input: {
   for (const c of input.components) {
     componentFiles[c.id] ??= `components/${c.id}.component.json`;
   }
+  const patternFiles: Record<string, string> = { ...(input.patternFiles ?? {}) };
+  for (const p of input.patterns) {
+    patternFiles[p.id] ??= `patterns/${p.id}.pattern.json`;
+  }
+  const decisionFiles: Record<string, string> = { ...(input.decisionFiles ?? {}) };
+  for (const d of input.decisions) {
+    decisionFiles[d.id] ??= `decisions/${d.id}.adr.json`;
+  }
 
   return {
     rootDir: input.rootDir,
     config: input.config,
     tokenFiles: input.tokenFiles,
     componentFiles,
+    patternFiles,
+    decisionFiles,
     tokens,
     tokenMap,
     components: [...input.components].sort((a, b) => a.name.localeCompare(b.name)),
@@ -278,14 +292,24 @@ export async function loadDesignSystem(
 
   const patternPaths = await listJsonFiles(path.join(resolvedRoot, "patterns"));
   const patterns: PatternSpec[] = [];
+  const patternFiles: Record<string, string> = {};
   for (const filePath of patternPaths) {
-    patterns.push(PatternSpecSchema.parse(await readJsonFile(filePath)));
+    const parsed = PatternSpecSchema.parse(await readJsonFile(filePath));
+    patterns.push(parsed);
+    patternFiles[parsed.id] = path
+      .relative(resolvedRoot, filePath)
+      .replaceAll(path.sep, "/");
   }
 
   const decisionPaths = await listJsonFiles(path.join(resolvedRoot, "decisions"));
   const decisions: DecisionSpec[] = [];
+  const decisionFiles: Record<string, string> = {};
   for (const filePath of decisionPaths) {
-    decisions.push(DecisionSpecSchema.parse(await readJsonFile(filePath)));
+    const parsed = DecisionSpecSchema.parse(await readJsonFile(filePath));
+    decisions.push(parsed);
+    decisionFiles[parsed.id] = path
+      .relative(resolvedRoot, filePath)
+      .replaceAll(path.sep, "/");
   }
 
   return buildDesignSystemFromData({
@@ -293,6 +317,8 @@ export async function loadDesignSystem(
     config,
     tokenFiles,
     componentFiles,
+    patternFiles,
+    decisionFiles,
     components,
     patterns,
     decisions,

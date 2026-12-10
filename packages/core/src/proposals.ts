@@ -73,9 +73,12 @@ export function buildProposal(
 
   const nextTokenFiles = cloneJson(system.tokenFiles);
   const nextComponents = cloneJson(system.components);
+  const nextPatterns = cloneJson(system.patterns);
+  const nextDecisions = cloneJson(system.decisions);
   const fileSummaries = new Map<string, string[]>();
   const fileContents = new Map<string, string>();
   const changedTokenPaths = new Set<string>();
+  const specChanges: Array<{ kind: string; id: string; action: "added" | "updated" }> = [];
   const affectedPlatforms = new Set<string>();
 
   function recordFilePatch(filePath: string, content: string, summary: string) {
@@ -136,6 +139,77 @@ export function buildProposal(
         JSON.stringify(comp, null, 2) + "\n",
         `Update "${op.platform}" binding for component "${comp.id}"`,
       );
+      specChanges.push({ kind: "component-binding", id: `${comp.id}:${op.platform}`, action: "updated" });
+    } else if (op.kind === "upsert_component") {
+      const idx = nextComponents.findIndex((c) => c.id === op.component.id);
+      const action = idx >= 0 ? "updated" : "added";
+      const mergedComponent =
+        idx >= 0
+          ? {
+              ...op.component,
+              platforms: {
+                ...nextComponents[idx]!.platforms,
+                ...op.component.platforms,
+              },
+            }
+          : op.component;
+      if (idx >= 0) {
+        nextComponents[idx] = mergedComponent;
+      } else {
+        nextComponents.push(mergedComponent);
+      }
+      for (const p of Object.keys(mergedComponent.platforms)) {
+        affectedPlatforms.add(p);
+      }
+      const filePath =
+        system.componentFiles[mergedComponent.id] ??
+        `components/${mergedComponent.id}.component.json`;
+      recordFilePatch(
+        filePath,
+        JSON.stringify(mergedComponent, null, 2) + "\n",
+        `${action === "added" ? "Add" : "Update"} component spec "${mergedComponent.id}"`,
+      );
+      specChanges.push({ kind: "component", id: mergedComponent.id, action });
+    } else if (op.kind === "upsert_pattern") {
+      const idx = nextPatterns.findIndex((p) => p.id === op.pattern.id);
+      const action = idx >= 0 ? "updated" : "added";
+      if (idx >= 0) {
+        nextPatterns[idx] = op.pattern;
+      } else {
+        nextPatterns.push(op.pattern);
+      }
+      for (const p of op.pattern.platforms) {
+        affectedPlatforms.add(p);
+      }
+      const filePath =
+        system.patternFiles[op.pattern.id] ??
+        `patterns/${op.pattern.id}.pattern.json`;
+      recordFilePatch(
+        filePath,
+        JSON.stringify(op.pattern, null, 2) + "\n",
+        `${action === "added" ? "Add" : "Update"} UX pattern "${op.pattern.id}"`,
+      );
+      specChanges.push({ kind: "pattern", id: op.pattern.id, action });
+    } else if (op.kind === "upsert_decision") {
+      const idx = nextDecisions.findIndex((d) => d.id === op.decision.id);
+      const action = idx >= 0 ? "updated" : "added";
+      if (idx >= 0) {
+        nextDecisions[idx] = op.decision;
+      } else {
+        nextDecisions.push(op.decision);
+      }
+      for (const p of op.decision.platforms) {
+        affectedPlatforms.add(p);
+      }
+      const filePath =
+        system.decisionFiles[op.decision.id] ??
+        `decisions/${op.decision.id}.adr.json`;
+      recordFilePatch(
+        filePath,
+        JSON.stringify(op.decision, null, 2) + "\n",
+        `${action === "added" ? "Add" : "Update"} ADR "${op.decision.id}"`,
+      );
+      specChanges.push({ kind: "decision", id: op.decision.id, action });
     }
   }
 
@@ -144,9 +218,11 @@ export function buildProposal(
     config: system.config,
     tokenFiles: nextTokenFiles,
     componentFiles: system.componentFiles,
+    patternFiles: system.patternFiles,
+    decisionFiles: system.decisionFiles,
     components: nextComponents,
-    patterns: system.patterns,
-    decisions: system.decisions,
+    patterns: nextPatterns,
+    decisions: nextDecisions,
   });
 
   const tokenDiffs: TokenDiffEntry[] = [...changedTokenPaths].map((tokenPath) => {
@@ -211,6 +287,14 @@ export function buildProposal(
       prLines.push(
         `| \`${diff.tokenPath}\` | ${diff.action} | \`${beforeStr}\` | \`${afterStr}\` | ${comps} |`,
       );
+    }
+    prLines.push("");
+  }
+
+  if (specChanges.length > 0) {
+    prLines.push("## Spec & Guideline Changes", "");
+    for (const sc of specChanges) {
+      prLines.push(`- **${sc.kind}** \`${sc.id}\` (${sc.action})`);
     }
     prLines.push("");
   }
