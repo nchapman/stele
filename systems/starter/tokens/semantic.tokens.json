@@ -163,6 +163,38 @@
       "type": "dimension",
       "value": "{scale.radius.full}",
       "description": "Pill radius for status badges"
+    },
+
+    "type.sans": {
+      "type": "fontFamily",
+      "value": "{font.family.sans}",
+      "description": "Default UI sans-serif font stack"
+    },
+    "type.body.size": {
+      "type": "dimension",
+      "value": "{font.size.sm}",
+      "description": "Default UI body and control font size"
+    },
+    "type.title.size": {
+      "type": "dimension",
+      "value": "{font.size.lg}",
+      "description": "Card and dialog heading font size"
+    },
+    "type.label.weight": {
+      "type": "fontWeight",
+      "value": "{font.weight.medium}",
+      "description": "Font weight for interactive controls and labels"
+    },
+
+    "motion.fast": {
+      "type": "duration",
+      "value": "{motion.duration.fast}",
+      "description": "Micro-interaction transition duration (hover, focus, press)"
+    },
+    "motion.normal": {
+      "type": "duration",
+      "value": "{motion.duration.normal}",
+      "description": "Standard component state transition duration"
     }
   }
 }

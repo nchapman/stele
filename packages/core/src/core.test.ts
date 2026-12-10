@@ -129,6 +129,11 @@ describe("@stele/core", () => {
     expect(swift).toContain("init(dsRgb rgb: UInt32)");
     expect(swift).not.toContain("UIColor(rgb:");
 
+    // Verify semantic typography and motion tokens are emitted on iOS & Android
+    expect(swift).toContain("public static let fast: TimeInterval = 0.12");
+    expect(kotlin).toContain("const val fast: Int = 120");
+    expect(kotlin).toContain("val labelWeight = FontWeight(500)");
+
     // Verify every non-deprecated semantic & component token symbol exists in Swift & Kotlin output
     for (const token of system.tokens) {
       if (token.deprecated || token.tier === "primitive") continue;
@@ -141,6 +146,68 @@ describe("@stele/core", () => {
       const [ktObj, ktProp] = androidSym.split(".");
       expect(kotlin).toContain(`object ${ktObj}`);
       expect(kotlin).toContain(`val ${ktProp}`);
+    }
+  });
+
+  it("dispatches emitters dynamically from config and supports macOS SwiftUI and Windows WinUI XAML", async () => {
+    const starter = await loadDesignSystem(STARTER_DIR);
+    const desktopConfig = SteleConfigSchema.parse({
+      ...starter.config,
+      platforms: [
+        {
+          id: "macos",
+          name: "macOS (SwiftUI)",
+          kind: "code",
+          language: "swift",
+          unit: "pt",
+          tokenPrefix: "DS",
+          packageName: "DesignSystemMac",
+        },
+        {
+          id: "windows",
+          name: "Windows (WinUI 3)",
+          kind: "code",
+          language: "xml",
+          unit: "epx",
+          tokenPrefix: "Ds",
+          packageName: "Acme.DesignSystem",
+        },
+      ],
+    });
+
+    const desktopSystem = buildDesignSystemFromData({
+      rootDir: starter.rootDir,
+      config: desktopConfig,
+      tokenFiles: starter.tokenFiles,
+      components: starter.components,
+      patterns: starter.patterns,
+      decisions: starter.decisions,
+    });
+
+    const artifacts = emitPlatformArtifacts(desktopSystem);
+    expect(artifacts.map((a) => a.path)).toEqual([
+      "macos/SteleTokens.swift",
+      "windows/SteleTokens.xaml",
+    ]);
+
+    const macSwift = artifacts.find((a) => a.path === "macos/SteleTokens.swift")!.content;
+    expect(macSwift).toContain("import AppKit");
+    expect(macSwift).toContain("NSColor(name: nil)");
+    expect(macSwift).not.toContain("UIKit");
+
+    const winXaml = artifacts.find((a) => a.path === "windows/SteleTokens.xaml")!.content;
+    expect(winXaml).toContain("<ResourceDictionary.ThemeDictionaries>");
+    expect(winXaml).toContain('<x:Int32 x:Key="DsMotionFast">120</x:Int32>');
+
+    // Verify resolver <-> emitter symbol parity for macOS and Windows
+    for (const token of desktopSystem.tokens) {
+      if (token.deprecated || token.tier === "primitive") continue;
+      const [macEnum, macProp] = token.nativeSymbols["macos"]!.split(".");
+      expect(macSwift).toContain(`public enum ${macEnum}`);
+      expect(macSwift).toContain(`public static let ${macProp}`);
+
+      const winKey = token.nativeSymbols["windows"]!;
+      expect(winXaml).toContain(`x:Key="${winKey}"`);
     }
   });
 

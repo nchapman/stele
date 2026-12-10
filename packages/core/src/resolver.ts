@@ -74,7 +74,8 @@ export function formatNativeTokenSymbol(
       const prefix = platform.tokenPrefix || "--ds-";
       return `var(${prefix}${segments.join("-")})`;
     }
-    case "ios": {
+    case "ios":
+    case "macos": {
       const prefix = platform.tokenPrefix || "DS";
       const [group, ...rest] = segments;
       const enumName = `${prefix}${toPascalCase([group ?? "Token"])}`;
@@ -85,6 +86,10 @@ export function formatNativeTokenSymbol(
       const [group, ...rest] = segments;
       const objName = `${prefix}${toPascalCase([group ?? "Token"])}`;
       return `${objName}.${toCamelCase(rest.length > 0 ? rest : [group ?? "value"])}`;
+    }
+    case "windows": {
+      const prefix = platform.tokenPrefix || "Ds";
+      return `${toPascalCase([prefix])}${toPascalCase(segments)}`;
     }
     case "figma": {
       return segments.join("/");

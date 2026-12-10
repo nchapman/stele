@@ -33,7 +33,7 @@ Focus: Make the web browser feel like a real, living design system portal and ex
   - Falls back gracefully for custom/unknown component IDs loaded from non-starter systems (never hardcodes errors when a user brings their own components).
   - Verified with `pnpm check` and visual check in dev server.
 
-### [ ] M1.2 — Expand Starter System & Multi-Platform Emitters (macOS + Windows/WinUI)
+### [x] M1.2 — Expand Starter System & Multi-Platform Emitters (macOS + Windows/WinUI)
 - **Goal**: Prove platform extensibility by adding emitter support for `macos` (SwiftUI/AppKit) and `windows` (WinUI `ResourceDictionary` XAML), plus optional typography/elevation/motion emission across all platforms.
 - **Scope**: `packages/core/src/resolver.ts`, `packages/core/src/emitters.ts`, `packages/core/src/core.test.ts`
 - **Acceptance criteria**:
