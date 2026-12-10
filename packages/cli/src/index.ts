@@ -6,6 +6,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import {
   auditSnippet,
   emitPlatformArtifacts,
+  generateJsonSchemas,
   getParityMatrix,
   importTokensIntoSystem,
   initDesignSystem,
@@ -22,6 +23,7 @@ function printHelp() {
 Usage:
   stele init     <dir> [--name <name>] [--platforms web,ios,android,figma] [--themes light,dark] [--force]
   stele import   <file> --from <dtcg|figma|css> [--tier primitive|semantic|component] [--system <dir>] [--dry-run]
+  stele schemas  [--out <dir>]
   stele validate [--system <dir>]
   stele build    [--system <dir>] [--out <dir>] [--platform <id>]
   stele parity   [--system <dir>]
@@ -79,6 +81,19 @@ async function run() {
       console.log(`  created ${file}`);
     }
     console.log(`\nNext: run \`stele validate --system ${targetDir}\` or \`STELE_SYSTEM_DIR=${result.dir} pnpm dev\``);
+    return;
+  }
+
+  if (command === "schemas") {
+    const outDir = path.resolve(values.out ?? "schemas");
+    const schemas = generateJsonSchemas();
+    await mkdir(outDir, { recursive: true });
+    for (const item of schemas) {
+      const dest = path.join(outDir, item.fileName);
+      await writeFile(dest, JSON.stringify(item.schema, null, 2) + "\n", "utf8");
+      console.log(`  wrote ${item.fileName}`);
+    }
+    console.log(`Exported ${schemas.length} JSON Schema files to ${outDir}`);
     return;
   }
 

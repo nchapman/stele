@@ -9,6 +9,7 @@ import {
   buildProposal,
   contrastRatio,
   emitPlatformArtifacts,
+  generateJsonSchemas,
   getParityMatrix,
   importTokensIntoSystem,
   initDesignSystem,
@@ -16,6 +17,7 @@ import {
   parseCssVariables,
   parseDtcgTokens,
   parseFigmaVariables,
+  TokenFileSchema,
   publishProposalToGitHub,
   queryTokens,
   resolveAllTokens,
@@ -683,5 +685,102 @@ describe("@stele/core", () => {
     expect(css).toContain("--ember-color-primary");
     expect(css).toContain('[data-theme="high-contrast"]');
     expect(css).not.toContain("--ds-");
+  });
+
+  it("enforces schema invariants, cross-file theme/platform/contrast checks, and exports JSON Schemas", async () => {
+    const starter = await loadDesignSystem(STARTER_DIR);
+
+    // 1. Duplicate themes & invalid semver rejected by SteleConfigSchema
+    expect(() =>
+      SteleConfigSchema.parse({
+        ...starter.config,
+        themes: ["light", "light"],
+      }),
+    ).toThrow(/unique/i);
+    expect(() =>
+      SteleConfigSchema.parse({
+        ...starter.config,
+        version: "v1.0.0",
+      }),
+    ).toThrow(/semantic version/i);
+
+    // 2. Empty theme map and malformed token paths rejected by TokenFileSchema
+    expect(() =>
+      TokenFileSchema.parse({
+        tier: "semantic",
+        tokens: {
+          "color.empty": { type: "color", value: {}, description: "" },
+        },
+      }),
+    ).toThrow(/at least one theme/i);
+    expect(() =>
+      TokenFileSchema.parse({
+        tier: "semantic",
+        tokens: {
+          "color..bad": { type: "color", value: "#000000", description: "" },
+        },
+      }),
+    ).toThrow(/dot-separated/i);
+
+    // 3. Cross-file UNKNOWN_THEME, UNKNOWN_PLATFORM, and BROKEN_CONTRAST_REF
+    const badSnap = buildDesignSystemFromData({
+      rootDir: "/virtual",
+      config: {
+        ...starter.config,
+        contrastPairs: [
+          {
+            name: "Typo ref",
+            foreground: "color.does.not.exist",
+            background: "color.background",
+            minRatio: 4.5,
+          },
+        ],
+      },
+      tokenFiles: [
+        {
+          file: "tokens/semantic.tokens.json",
+          data: {
+            tier: "semantic",
+            description: "",
+            tokens: {
+              "color.background": {
+                type: "color",
+                value: { light: "#FFFFFF", drak: "#000000" },
+                description: "",
+              },
+            },
+          },
+        },
+      ],
+      components: [
+        {
+          ...starter.components[0]!,
+          tokens: ["color.background"],
+          platforms: {
+            webb: { status: "stable", version: "1.0.0", symbol: "Btn" },
+          },
+        },
+      ],
+      patterns: [],
+      decisions: [],
+    });
+
+    const codes = badSnap.validation.errors.map((e) => e.code);
+    expect(codes).toContain("UNKNOWN_THEME");
+    expect(codes).toContain("UNKNOWN_PLATFORM");
+    expect(codes).toContain("BROKEN_CONTRAST_REF");
+
+    // 4. JSON Schema export covers all 5 core schema files
+    const jsonSchemas = generateJsonSchemas();
+    expect(jsonSchemas.map((s) => s.fileName)).toEqual([
+      "config.v1.json",
+      "tokens.v1.json",
+      "component.v1.json",
+      "pattern.v1.json",
+      "decision.v1.json",
+    ]);
+    for (const item of jsonSchemas) {
+      expect(item.schema.$schema).toBeDefined();
+    }
   });
 });

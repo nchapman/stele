@@ -126,6 +126,11 @@ export function buildProposal(
         `${existed ? "Update" : "Add"} ${targetFile.data.tier} token "${op.tokenPath}"`,
       );
     } else if (op.kind === "update_platform_binding") {
+      if (!system.config.platforms.some((p) => p.id === op.platform)) {
+        throw new Error(
+          `Unknown platform "${op.platform}" (configured: ${system.config.platforms.map((p) => p.id).join(", ")})`,
+        );
+      }
       const comp = nextComponents.find((c) => c.id === op.componentId);
       if (!comp) {
         throw new Error(`Unknown component "${op.componentId}" in proposal operation`);

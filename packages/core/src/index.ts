@@ -10,6 +10,7 @@ export * from "./auditor.js";
 export * from "./proposals.js";
 export * from "./init.js";
 export * from "./importers.js";
+export * from "./json-schemas.js";
 
 /**
  * Resolves the active design system directory in priority order:

@@ -3,6 +3,21 @@ import { z } from "zod";
 export const TokenTierSchema = z.enum(["primitive", "semantic", "component"]);
 export type TokenTier = z.infer<typeof TokenTierSchema>;
 
+export const SemverSchema = z
+  .string()
+  .regex(
+    /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/,
+    "Must be a valid semantic version (e.g. 1.0.0 or 1.0.0-beta.1)",
+  );
+
+export const TokenPathSchema = z
+  .string()
+  .min(1)
+  .regex(
+    /^[a-zA-Z0-9][a-zA-Z0-9_-]*(?:\.[a-zA-Z0-9][a-zA-Z0-9_-]*)*$/,
+    "Token path must be dot-separated segments (e.g. color.primary or space.2x)",
+  );
+
 export const TokenTypeSchema = z.enum([
   "color",
   "dimension",
@@ -10,7 +25,6 @@ export const TokenTypeSchema = z.enum([
   "fontWeight",
   "duration",
   "cubicBezier",
-  "shadow",
   "string",
   "number",
 ]);
@@ -21,7 +35,11 @@ export type TokenPrimitiveValue = z.infer<typeof TokenPrimitiveValueSchema>;
 
 export const TokenValueSchema = z.union([
   TokenPrimitiveValueSchema,
-  z.record(z.string(), TokenPrimitiveValueSchema),
+  z
+    .record(z.string().min(1), TokenPrimitiveValueSchema)
+    .refine((obj) => Object.keys(obj).length > 0, {
+      message: "Theme value map must define at least one theme",
+    }),
 ]);
 export type TokenValue = z.infer<typeof TokenValueSchema>;
 
@@ -40,9 +58,10 @@ export const TokenEntrySchema = z.object({
 export type TokenEntry = z.infer<typeof TokenEntrySchema>;
 
 export const TokenFileSchema = z.object({
+  $schema: z.string().optional(),
   tier: TokenTierSchema,
   description: z.string().default(""),
-  tokens: z.record(z.string(), TokenEntrySchema),
+  tokens: z.record(TokenPathSchema, TokenEntrySchema),
 });
 export type TokenFile = z.infer<typeof TokenFileSchema>;
 
@@ -91,7 +110,7 @@ export const SteleConfigSchema = z
     $schema: z.string().optional(),
     id: z.string().min(1),
     name: z.string().min(1),
-    version: z.string().min(1),
+    version: SemverSchema,
     description: z.string().default(""),
     themes: z.array(ThemeNameSchema).min(1),
     defaultTheme: ThemeNameSchema,
@@ -99,9 +118,29 @@ export const SteleConfigSchema = z
     contrastPairs: z.array(ContrastPairSchema).default([]),
     github: GitHubConfigSchema.optional(),
   })
-  .refine((cfg) => cfg.themes.includes(cfg.defaultTheme), {
-    message: "defaultTheme must be listed in themes",
-    path: ["defaultTheme"],
+  .superRefine((cfg, ctx) => {
+    if (!cfg.themes.includes(cfg.defaultTheme)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["defaultTheme"],
+        message: "defaultTheme must be listed in themes",
+      });
+    }
+    if (new Set(cfg.themes).size !== cfg.themes.length) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["themes"],
+        message: "Configured themes must be unique",
+      });
+    }
+    const platformIds = cfg.platforms.map((p) => p.id);
+    if (new Set(platformIds).size !== platformIds.length) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["platforms"],
+        message: "Configured platform IDs must be unique",
+      });
+    }
   });
 export type SteleConfig = z.infer<typeof SteleConfigSchema>;
 
@@ -132,7 +171,7 @@ export const HttpUrlSchema = z
 
 export const ComponentPlatformBindingSchema = z.object({
   status: PlatformParityStatusSchema,
-  version: z.string().default("0.0.0"),
+  version: SemverSchema.default("0.0.0"),
   symbol: z.string().min(1),
   importPath: z.string().optional(),
   snippet: z.string().optional(),
@@ -151,7 +190,8 @@ export const ComponentSpecSchema = z.object({
   name: z.string().min(1),
   category: z.string().min(1),
   status: z.enum(["experimental", "proposed", "canonical", "deprecated"]).default("canonical"),
-  version: z.string().default("1.0.0"),
+  version: SemverSchema.default("1.0.0"),
+  deprecated: TokenDeprecationSchema.optional(),
   description: z.string(),
   anatomy: z.array(
     z.object({
@@ -212,6 +252,7 @@ export const DecisionSpecSchema = z.object({
   id: SafeIdSchema,
   title: z.string().min(1),
   status: z.enum(["proposed", "accepted", "superseded", "deprecated"]),
+  supersededBy: SafeIdSchema.optional(),
   date: z.string(),
   platforms: z.array(z.string()).default([]),
   context: z.string(),
@@ -223,13 +264,13 @@ export type DecisionSpec = z.infer<typeof DecisionSpecSchema>;
 export const TokenChangeOperationSchema = z.object({
   kind: z.literal("upsert_token"),
   tier: TokenTierSchema,
-  tokenPath: z.string().regex(/^[a-zA-Z0-9._-]+$/, "Token path must use dot-separated identifiers"),
+  tokenPath: TokenPathSchema,
   entry: TokenEntrySchema,
 });
 
 export const ComponentBindingChangeSchema = z.object({
   kind: z.literal("update_platform_binding"),
-  componentId: z.string().min(1),
+  componentId: SafeIdSchema,
   platform: z.string().min(1),
   binding: ComponentPlatformBindingSchema,
 });

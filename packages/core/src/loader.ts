@@ -90,15 +90,23 @@ async function listJsonFiles(dirPath: string): Promise<string[]> {
 }
 
 function compareSemver(a: string, b: string): number {
-  const pa = a.split(".").map((n) => parseInt(n, 10) || 0);
-  const pb = b.split(".").map((n) => parseInt(n, 10) || 0);
-  const len = Math.max(pa.length, pb.length, 3);
+  const parse = (v: string) => {
+    const [core = "0.0.0", pre] = v.split("+")[0]!.split("-", 2);
+    const nums = core.split(".").map((n) => parseInt(n, 10) || 0);
+    return { nums, pre: pre ?? null };
+  };
+  const pa = parse(a);
+  const pb = parse(b);
+  const len = Math.max(pa.nums.length, pb.nums.length, 3);
   for (let i = 0; i < len; i++) {
-    const da = pa[i] ?? 0;
-    const db = pb[i] ?? 0;
+    const da = pa.nums[i] ?? 0;
+    const db = pb.nums[i] ?? 0;
     if (da !== db) return da < db ? -1 : 1;
   }
-  return 0;
+  if (pa.pre === pb.pre) return 0;
+  if (pa.pre === null) return 1; // release > prerelease
+  if (pb.pre === null) return -1;
+  return pa.pre < pb.pre ? -1 : 1;
 }
 
 export function buildDesignSystemFromData(input: {
@@ -116,6 +124,9 @@ export function buildDesignSystemFromData(input: {
   const warnings: ValidationIssue[] = [];
   const rawTokens = new Map<string, RawTokenRecord>();
 
+  const configuredThemes = new Set(input.config.themes);
+  const configuredPlatforms = new Set(input.config.platforms.map((p) => p.id));
+
   for (const tf of input.tokenFiles) {
     for (const [tokenPath, entry] of Object.entries(tf.data.tokens)) {
       if (rawTokens.has(tokenPath)) {
@@ -125,6 +136,18 @@ export function buildDesignSystemFromData(input: {
           subject: tokenPath,
           message: `Token "${tokenPath}" is defined multiple times (duplicate in ${tf.file})`,
         });
+      }
+      if (typeof entry.value === "object" && entry.value !== null) {
+        for (const themeKey of Object.keys(entry.value)) {
+          if (!configuredThemes.has(themeKey)) {
+            errors.push({
+              severity: "error",
+              code: "UNKNOWN_THEME",
+              subject: tokenPath,
+              message: `Token "${tokenPath}" defines unknown theme "${themeKey}" (configured themes: ${input.config.themes.join(", ")})`,
+            });
+          }
+        }
       }
       rawTokens.set(tokenPath, {
         path: tokenPath,
@@ -150,8 +173,44 @@ export function buildDesignSystemFromData(input: {
     });
   }
 
+  for (const token of tokens) {
+    if (token.deprecated?.replacement && !tokenMap.has(token.deprecated.replacement)) {
+      warnings.push({
+        severity: "warning",
+        code: "BROKEN_DEPRECATION_REPLACEMENT",
+        subject: token.path,
+        message: `Deprecated token "${token.path}" references unknown replacement "${token.deprecated.replacement}"`,
+      });
+    }
+  }
+
+  const validContrastPairs = [];
+  for (const pair of input.config.contrastPairs) {
+    const fg = tokenMap.get(pair.foreground);
+    const bg = tokenMap.get(pair.background);
+    if (!fg || fg.type !== "color") {
+      errors.push({
+        severity: "error",
+        code: "BROKEN_CONTRAST_REF",
+        subject: pair.foreground,
+        message: `Contrast pair "${pair.name}" references ${!fg ? "unknown" : `non-color (${fg.type})`} foreground token "${pair.foreground}"`,
+      });
+    }
+    if (!bg || bg.type !== "color") {
+      errors.push({
+        severity: "error",
+        code: "BROKEN_CONTRAST_REF",
+        subject: pair.background,
+        message: `Contrast pair "${pair.name}" references ${!bg ? "unknown" : `non-color (${bg.type})`} background token "${pair.background}"`,
+      });
+    }
+    if (fg?.type === "color" && bg?.type === "color") {
+      validContrastPairs.push(pair);
+    }
+  }
+
   const contrastChecks = evaluateContrastPairs(
-    input.config.contrastPairs,
+    validContrastPairs,
     input.config.themes,
     (tokenPath, theme) => {
       const val = tokenMap.get(tokenPath)?.resolvedByTheme[theme];
@@ -201,6 +260,28 @@ export function buildDesignSystemFromData(input: {
       }
     }
 
+    for (const platformId of Object.keys(component.platforms)) {
+      if (!configuredPlatforms.has(platformId)) {
+        errors.push({
+          severity: "error",
+          code: "UNKNOWN_PLATFORM",
+          subject: component.id,
+          message: `Component "${component.id}" defines binding for unknown platform "${platformId}"`,
+        });
+      }
+    }
+
+    for (const div of component.platformDivergences) {
+      if (!configuredPlatforms.has(div.platform)) {
+        errors.push({
+          severity: "error",
+          code: "UNKNOWN_PLATFORM",
+          subject: component.id,
+          message: `Component "${component.id}" defines platformDivergence for unknown platform "${div.platform}"`,
+        });
+      }
+    }
+
     for (const platform of input.config.platforms) {
       const binding = component.platforms[platform.id];
       if (!binding) {
@@ -216,6 +297,26 @@ export function buildDesignSystemFromData(input: {
 
   const componentIds = new Set(input.components.map((c) => c.id));
   for (const pattern of input.patterns) {
+    for (const platformId of pattern.platforms) {
+      if (!configuredPlatforms.has(platformId)) {
+        errors.push({
+          severity: "error",
+          code: "UNKNOWN_PLATFORM",
+          subject: pattern.id,
+          message: `Pattern "${pattern.id}" references unknown platform "${platformId}"`,
+        });
+      }
+    }
+    for (const platformId of Object.keys(pattern.platformNotes)) {
+      if (!configuredPlatforms.has(platformId)) {
+        errors.push({
+          severity: "error",
+          code: "UNKNOWN_PLATFORM",
+          subject: pattern.id,
+          message: `Pattern "${pattern.id}" has platformNotes for unknown platform "${platformId}"`,
+        });
+      }
+    }
     for (const compId of pattern.components) {
       if (!componentIds.has(compId)) {
         warnings.push({
