@@ -1,0 +1,13 @@
+{
+  "id": "002-native-platform-idioms",
+  "title": "Share Semantic Contracts, Not Identical Pixel Chrome Across Platforms",
+  "status": "accepted",
+  "date": "2026-02-02",
+  "platforms": ["web", "ios", "android", "figma"],
+  "context": "Forcing identical touch targets, alert chrome, and toggle geometry across Web, iOS, and Android makes native apps feel uncanny and breaks accessibility expectations.",
+  "decision": "Stele defines platform-agnostic component contracts (anatomy, states, semantic tokens, a11y rules) paired with per-platform bindings and an explicit `platformDivergences` field documenting approved HIG / Material / Web adaptations.",
+  "consequences": [
+    "AI coding agents generate idiomatic SwiftUI, Jetpack Compose, and React code instead of awkward cross-platform ports.",
+    "Designers and engineers share one source of truth for why iOS Toggle and Android Switch differ structurally while sharing semantic color roles."
+  ]
+}

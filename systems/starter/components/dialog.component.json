@@ -1,0 +1,89 @@
+{
+  "id": "dialog",
+  "name": "Dialog",
+  "category": "overlays",
+  "status": "canonical",
+  "version": "1.0.0",
+  "description": "Modal surface for focused decisions, confirmations, or short tasks that require user acknowledgment before returning to the underlying view.",
+  "anatomy": [
+    { "part": "scrim", "description": "Translucent backdrop dimming underlying content" },
+    { "part": "surface", "description": "Centered modal container (or native alert/sheet on mobile)" },
+    { "part": "title", "description": "Clear, specific question or statement" },
+    { "part": "description", "description": "Concise explanation of consequences" },
+    { "part": "actions", "description": "Cancel action + primary or destructive confirmation action" }
+  ],
+  "variants": ["default", "destructive"],
+  "sizes": ["sm", "md"],
+  "states": ["open", "closed"],
+  "props": [
+    { "name": "open", "type": "boolean", "description": "Controls modal visibility" },
+    { "name": "variant", "type": "'default' | 'destructive'", "default": "'default'", "description": "Configures confirmation emphasis" },
+    { "name": "title", "type": "string", "description": "Dialog heading" },
+    { "name": "description", "type": "string", "description": "Supporting context" }
+  ],
+  "tokens": [
+    "color.popover",
+    "color.popover.foreground",
+    "color.muted.foreground",
+    "color.border",
+    "color.destructive",
+    "radius.card",
+    "card.padding",
+    "motion.duration.normal"
+  ],
+  "accessibility": {
+    "role": "dialog",
+    "minTouchTarget": { "ios": "Native alert/sheet sizing", "android": "48dp action buttons", "web": "Trap focus inside dialog" },
+    "keyboard": ["Escape dismisses non-blocking dialogs", "Tab cycles focus strictly inside dialog", "Restores focus to trigger on close"],
+    "screenReader": "Set aria-modal='true' with aria-labelledby and aria-describedby; use alertdialog role for destructive confirmations."
+  },
+  "guidelines": {
+    "do": [
+      "Name the action button after the specific action ('Delete history'), never generic 'OK' or 'Yes'.",
+      "Keep dialogs short—if a task needs scrolling forms, use a dedicated page or sheet."
+    ],
+    "dont": [
+      "Do not stack multiple dialogs on top of one another."
+    ]
+  },
+  "platformDivergences": [
+    {
+      "platform": "ios",
+      "reason": "Simple two-button confirmations should use native SwiftUI `.alert` or `.confirmationDialog` rather than a custom centered modal."
+    },
+    {
+      "platform": "android",
+      "reason": "Follows Material 3 AlertDialog button ordering (Cancel on the left, Confirm on the right) and supports predictive back dismissal."
+    }
+  ],
+  "platforms": {
+    "web": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "Dialog",
+      "importPath": "@/components/ui/dialog",
+      "snippet": "<Dialog open={open} onOpenChange={setOpen}>\n  <DialogContent>\n    <DialogTitle>Clear browsing data?</DialogTitle>\n  </DialogContent>\n</Dialog>"
+    },
+    "ios": {
+      "status": "beta",
+      "version": "0.9.0",
+      "symbol": "DSAlertDialog",
+      "importPath": "DesignSystemKit",
+      "snippet": ".dsAlert(\"Clear browsing data?\", isPresented: $showAlert, role: .destructive) {\n  clearData()\n}"
+    },
+    "android": {
+      "status": "planned",
+      "version": "0.0.0",
+      "symbol": "DsDialog",
+      "importPath": "com.acme.designsystem.components.DsDialog",
+      "snippet": "// Planned: wrap Material 3 AlertDialog with DsTokens"
+    },
+    "figma": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "Components / Dialog",
+      "componentKey": "figma:cmp:dialog-v1",
+      "url": "https://figma.com/design/example-core-kit?node-id=106-55"
+    }
+  }
+}

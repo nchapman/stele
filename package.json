@@ -1,0 +1,22 @@
+{
+  "name": "stele",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI-native cross-platform design system source of truth, MCP server, compiler, and browser.",
+  "type": "module",
+  "packageManager": "pnpm@12.4.2",
+  "scripts": {
+    "dev": "pnpm --filter @stele/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "vitest run",
+    "check": "pnpm build && pnpm typecheck && pnpm test && pnpm stele validate",
+    "stele": "pnpm --filter @stele/cli exec node dist/index.js",
+    "mcp": "pnpm --filter @stele/mcp exec node dist/index.js"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

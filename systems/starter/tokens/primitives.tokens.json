@@ -1,0 +1,88 @@
+{
+  "tier": "primitive",
+  "description": "Raw foundational palette, scale, typography, and motion primitives. Do not reference primitives directly in product UI; use semantic tokens.",
+  "tokens": {
+    "palette.white": {
+      "type": "color",
+      "value": "#FFFFFF",
+      "description": "Pure white"
+    },
+    "palette.black": {
+      "type": "color",
+      "value": "#000000",
+      "description": "Pure black"
+    },
+    "palette.zinc.50": { "type": "color", "value": "#FAFAFA", "description": "Zinc 50" },
+    "palette.zinc.100": { "type": "color", "value": "#F4F4F5", "description": "Zinc 100" },
+    "palette.zinc.200": { "type": "color", "value": "#E4E4E7", "description": "Zinc 200" },
+    "palette.zinc.300": { "type": "color", "value": "#D4D4D8", "description": "Zinc 300" },
+    "palette.zinc.400": { "type": "color", "value": "#A1A1AA", "description": "Zinc 400" },
+    "palette.zinc.500": { "type": "color", "value": "#71717A", "description": "Zinc 500" },
+    "palette.zinc.600": { "type": "color", "value": "#52525B", "description": "Zinc 600" },
+    "palette.zinc.700": { "type": "color", "value": "#3F3F46", "description": "Zinc 700" },
+    "palette.zinc.800": { "type": "color", "value": "#27272A", "description": "Zinc 800" },
+    "palette.zinc.900": { "type": "color", "value": "#18181B", "description": "Zinc 900" },
+    "palette.zinc.950": { "type": "color", "value": "#09090B", "description": "Zinc 950" },
+
+    "palette.red.50": { "type": "color", "value": "#FEF2F2", "description": "Red 50" },
+    "palette.red.500": { "type": "color", "value": "#EF4444", "description": "Red 500" },
+    "palette.red.600": { "type": "color", "value": "#DC2626", "description": "Red 600" },
+    "palette.red.700": { "type": "color", "value": "#B91C1C", "description": "Red 700" },
+
+    "palette.green.50": { "type": "color", "value": "#F0FDF4", "description": "Green 50" },
+    "palette.green.600": { "type": "color", "value": "#16A34A", "description": "Green 600" },
+    "palette.green.700": { "type": "color", "value": "#15803D", "description": "Green 700" },
+
+    "palette.amber.400": { "type": "color", "value": "#FBBF24", "description": "Amber 400" },
+    "palette.amber.500": { "type": "color", "value": "#F59E0B", "description": "Amber 500" },
+
+    "palette.blue.500": { "type": "color", "value": "#3B82F6", "description": "Blue 500" },
+    "palette.blue.600": { "type": "color", "value": "#2563EB", "description": "Blue 600" },
+
+    "scale.space.0": { "type": "dimension", "value": 0, "description": "0px / 0pt / 0dp" },
+    "scale.space.1": { "type": "dimension", "value": 4, "description": "Base 4-unit micro spacing" },
+    "scale.space.2": { "type": "dimension", "value": 8, "description": "Tight element spacing" },
+    "scale.space.3": { "type": "dimension", "value": 12, "description": "Compact control padding" },
+    "scale.space.4": { "type": "dimension", "value": 16, "description": "Default layout padding" },
+    "scale.space.6": { "type": "dimension", "value": 24, "description": "Card and section padding" },
+    "scale.space.8": { "type": "dimension", "value": 32, "description": "Generous section gap" },
+    "scale.space.12": { "type": "dimension", "value": 48, "description": "Large page rhythm" },
+
+    "scale.radius.none": { "type": "dimension", "value": 0, "description": "Sharp corners" },
+    "scale.radius.sm": { "type": "dimension", "value": 6, "description": "Small radius (badges, tight controls)" },
+    "scale.radius.md": { "type": "dimension", "value": 8, "description": "Default control radius (shadcn md)" },
+    "scale.radius.lg": { "type": "dimension", "value": 12, "description": "Card and dialog radius" },
+    "scale.radius.full": { "type": "dimension", "value": 9999, "description": "Full pill / circular radius" },
+
+    "font.family.sans": {
+      "type": "fontFamily",
+      "value": "Inter, -apple-system, BlinkMacSystemFont, Roboto, sans-serif",
+      "description": "Primary UI sans-serif; resolves to SF Pro on iOS and Roboto on Android"
+    },
+    "font.family.mono": {
+      "type": "fontFamily",
+      "value": "JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "description": "Monospace for code, tokens, and technical identifiers"
+    },
+    "font.size.xs": { "type": "dimension", "value": 12, "description": "Caption / badge text" },
+    "font.size.sm": { "type": "dimension", "value": 14, "description": "Default UI control and secondary body text" },
+    "font.size.base": { "type": "dimension", "value": 16, "description": "Primary body copy" },
+    "font.size.lg": { "type": "dimension", "value": 18, "description": "Card and dialog title" },
+    "font.size.xl": { "type": "dimension", "value": 24, "description": "Section heading" },
+    "font.size.2xl": { "type": "dimension", "value": 30, "description": "Page title" },
+
+    "font.weight.regular": { "type": "fontWeight", "value": 400, "description": "Regular body weight" },
+    "font.weight.medium": { "type": "fontWeight", "value": 500, "description": "Interactive labels and controls" },
+    "font.weight.semibold": { "type": "fontWeight", "value": 600, "description": "Titles and emphasis" },
+    "font.weight.bold": { "type": "fontWeight", "value": 700, "description": "Display headings" },
+
+    "motion.duration.fast": { "type": "duration", "value": "120ms", "description": "Hover, focus, and press feedback" },
+    "motion.duration.normal": { "type": "duration", "value": "200ms", "description": "State transitions, switches, dialogs" },
+    "motion.duration.slow": { "type": "duration", "value": "320ms", "description": "Sheet and navigation transitions" },
+    "motion.easing.standard": {
+      "type": "cubicBezier",
+      "value": "cubic-bezier(0.2, 0, 0, 1)",
+      "description": "Standard ease-out curve for UI transitions"
+    }
+  }
+}

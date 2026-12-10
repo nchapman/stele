@@ -1,0 +1,167 @@
+#!/usr/bin/env node
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { parseArgs } from "node:util";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
+import {
+  auditSnippet,
+  emitPlatformArtifacts,
+  getParityMatrix,
+  loadDesignSystem,
+  resolveSystemDir,
+} from "@stele/core";
+import { createSteleMcpServer } from "@stele/mcp";
+
+function printHelp() {
+  console.log(`stele — AI-native cross-platform design system CLI
+
+Usage:
+  stele validate [--system <dir>]
+  stele build    [--system <dir>] [--out <dir>] [--platform <id>]
+  stele parity   [--system <dir>]
+  stele audit    --platform <id> <file> [--system <dir>]
+  stele mcp      [--system <dir>]
+`);
+}
+
+async function run() {
+  const [command, ...rest] = process.argv.slice(2);
+  if (!command || command === "--help" || command === "-h") {
+    printHelp();
+    return;
+  }
+
+  const { values, positionals } = parseArgs({
+    args: rest,
+    options: {
+      system: { type: "string", short: "s" },
+      out: { type: "string", short: "o" },
+      platform: { type: "string", short: "p" },
+    },
+    allowPositionals: true,
+  });
+
+  const systemDir = resolveSystemDir(values.system);
+
+  switch (command) {
+    case "validate": {
+      const system = await loadDesignSystem(systemDir);
+      console.log(
+        `Stele validated "${system.config.name}" v${system.config.version} (${systemDir})`,
+      );
+      console.log(
+        `  Tokens: ${system.tokens.length} | Components: ${system.components.length} | Patterns: ${system.patterns.length} | Decisions: ${system.decisions.length}`,
+      );
+      console.log(
+        `  Contrast checks: ${system.contrastChecks.filter((c) => c.passes).length}/${system.contrastChecks.length} passed`,
+      );
+      for (const warn of system.validation.warnings) {
+        console.warn(`  [WARN] ${warn.code}: ${warn.message}`);
+      }
+      for (const err of system.validation.errors) {
+        console.error(`  [ERROR] ${err.code}: ${err.message}`);
+      }
+      if (!system.validation.valid) {
+        process.exitCode = 1;
+      }
+      return;
+    }
+
+    case "build": {
+      const system = await loadDesignSystem(systemDir);
+      if (!system.validation.valid) {
+        console.error(
+          `Cannot build: design system has ${system.validation.errors.length} validation error(s). Run \`stele validate\`.`,
+        );
+        process.exitCode = 1;
+        return;
+      }
+      if (
+        values.platform &&
+        !system.config.platforms.some((p) => p.id === values.platform)
+      ) {
+        console.error(
+          `Unknown platform "${values.platform}". Valid platforms: ${system.config.platforms.map((p) => p.id).join(", ")}`,
+        );
+        process.exitCode = 1;
+        return;
+      }
+      const outDir = path.resolve(values.out ?? path.join(systemDir, "dist"));
+      const artifacts = emitPlatformArtifacts(system, values.platform);
+      for (const artifact of artifacts) {
+        const dest = path.join(outDir, artifact.path);
+        await mkdir(path.dirname(dest), { recursive: true });
+        await writeFile(dest, artifact.content, "utf8");
+        console.log(`  emitted ${path.relative(process.cwd(), dest)}`);
+      }
+      console.log(`Built ${artifacts.length} platform artifact(s) into ${outDir}`);
+      return;
+    }
+
+    case "parity": {
+      const system = await loadDesignSystem(systemDir);
+      const rows = getParityMatrix(system);
+      const platforms = system.config.platforms.map((p) => p.id);
+      const header = ["Component", "Canonical", ...platforms];
+      console.log(header.map((h) => h.padEnd(14)).join(" "));
+      console.log("-".repeat(header.length * 15));
+      for (const row of rows) {
+        const cells = [
+          row.componentName,
+          `v${row.canonicalVersion}`,
+          ...platforms.map((p) => {
+            const cell = row.platforms[p];
+            return cell ? `${cell.status} (${cell.version})` : "missing";
+          }),
+        ];
+        console.log(cells.map((c) => c.padEnd(14)).join(" "));
+      }
+      return;
+    }
+
+    case "audit": {
+      const targetFile = positionals[0];
+      const platform = values.platform;
+      if (!targetFile || !platform) {
+        console.error("Usage: stele audit --platform <web|ios|android> <file>");
+        process.exitCode = 1;
+        return;
+      }
+      const system = await loadDesignSystem(systemDir);
+      const code = await readFile(path.resolve(targetFile), "utf8");
+      const result = auditSnippet(system, { platform, code });
+      console.log(
+        `Audit (${platform}): ${result.passed ? "PASSED" : "FAILED"} — ${result.summary.errors} error(s), ${result.summary.warnings} warning(s)`,
+      );
+      for (const finding of result.findings) {
+        console.log(
+          `  L${finding.line} [${finding.severity.toUpperCase()}] ${finding.rule}: ${finding.message}`,
+        );
+        if (finding.suggestion) {
+          console.log(`      -> ${finding.suggestion}`);
+        }
+      }
+      if (!result.passed) {
+        process.exitCode = 1;
+      }
+      return;
+    }
+
+    case "mcp": {
+      const server = createSteleMcpServer(systemDir);
+      const transport = new StdioServerTransport();
+      await server.connect(transport);
+      return;
+    }
+
+    default:
+      console.error(`Unknown command: "${command}"`);
+      printHelp();
+      process.exitCode = 1;
+  }
+}
+
+run().catch((err) => {
+  console.error("[stele] error:", err);
+  process.exit(1);
+});

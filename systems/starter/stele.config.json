@@ -1,0 +1,104 @@
+{
+  "$schema": "https://stele.dev/schemas/config.v1.json",
+  "id": "shadcn-starter",
+  "name": "Shadcn Multi-Platform Starter",
+  "version": "1.0.0",
+  "description": "A clean, shadcn/ui-inspired starter design system demonstrating shared semantic values expressed natively across Web, iOS, Android, and Figma.",
+  "themes": ["light", "dark"],
+  "defaultTheme": "light",
+  "platforms": [
+    {
+      "id": "web",
+      "name": "Web (React + CSS)",
+      "kind": "code",
+      "language": "typescript",
+      "unit": "px",
+      "tokenPrefix": "--ds-",
+      "packageName": "@acme/design-tokens"
+    },
+    {
+      "id": "ios",
+      "name": "iOS (SwiftUI)",
+      "kind": "code",
+      "language": "swift",
+      "unit": "pt",
+      "tokenPrefix": "DS",
+      "packageName": "DesignSystemKit"
+    },
+    {
+      "id": "android",
+      "name": "Android (Jetpack Compose)",
+      "kind": "code",
+      "language": "kotlin",
+      "unit": "dp",
+      "tokenPrefix": "Ds",
+      "packageName": "com.acme.designsystem"
+    },
+    {
+      "id": "figma",
+      "name": "Figma",
+      "kind": "design",
+      "language": "json",
+      "unit": "px",
+      "tokenPrefix": "",
+      "packageName": "Figma Variables / Core UI Kit"
+    }
+  ],
+  "contrastPairs": [
+    {
+      "name": "Page body text",
+      "foreground": "color.foreground",
+      "background": "color.background",
+      "minRatio": 4.5
+    },
+    {
+      "name": "Card body text",
+      "foreground": "color.card.foreground",
+      "background": "color.card",
+      "minRatio": 4.5
+    },
+    {
+      "name": "Primary action label",
+      "foreground": "color.primary.foreground",
+      "background": "color.primary",
+      "minRatio": 4.5
+    },
+    {
+      "name": "Secondary action label",
+      "foreground": "color.secondary.foreground",
+      "background": "color.secondary",
+      "minRatio": 4.5
+    },
+    {
+      "name": "Muted helper text",
+      "foreground": "color.muted.foreground",
+      "background": "color.muted",
+      "minRatio": 4.5
+    },
+    {
+      "name": "Destructive action label",
+      "foreground": "color.destructive.foreground",
+      "background": "color.destructive",
+      "minRatio": 4.5
+    },
+    {
+      "name": "Success badge text",
+      "foreground": "color.success.foreground",
+      "background": "color.success",
+      "minRatio": 4.5
+    },
+    {
+      "name": "Warning badge text",
+      "foreground": "color.warning.foreground",
+      "background": "color.warning",
+      "minRatio": 4.5
+    }
+  ],
+  "github": {
+    "owner": "acme-org",
+    "repo": "design-system",
+    "baseBranch": "main",
+    "prLabels": ["design-system", "stele-proposal"],
+    "gapLabels": ["design-system", "system-gap"]
+  }
+}

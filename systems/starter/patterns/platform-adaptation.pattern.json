@@ -1,0 +1,19 @@
+{
+  "id": "platform-adaptation",
+  "title": "Shared Values, Native Platform Ergonomics",
+  "category": "architecture",
+  "platforms": ["web", "ios", "android", "figma"],
+  "components": ["button", "card", "switch", "dialog"],
+  "summary": "Unify semantic color, contrast, typography hierarchy, and copy across platforms while honoring Apple HIG, Material 3, and Web ergonomics.",
+  "rules": [
+    "Every platform consumes the exact same semantic token names (mapped to idiomatic native symbols).",
+    "Never ship raw hex values or magic pixel numbers in product screens—reference semantic or component tokens.",
+    "Preserve native platform gestures, navigation chrome, system fonts (SF Pro on iOS, Roboto on Android), and accessibility traits.",
+    "Document intentional platform divergences explicitly on the component spec rather than letting apps drift silently."
+  ],
+  "platformNotes": {
+    "ios": "Respect Dynamic Type, Reduce Motion, and 44x44pt minimum hit targets.",
+    "android": "Respect Font Scale, Material ripple feedback, predictive back, and 48x48dp minimum touch targets.",
+    "web": "Respect `prefers-color-scheme`, `prefers-reduced-motion`, and visible keyboard `:focus-visible` rings."
+  }
+}

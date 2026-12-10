@@ -1,0 +1,51 @@
+{
+  "tier": "component",
+  "description": "Component-scoped sizing and layout tokens referencing semantic or scale tokens.",
+  "tokens": {
+    "button.height.sm": {
+      "type": "dimension",
+      "value": 36,
+      "description": "Compact button height (web/desktop; iOS/Android enforce 44pt/48dp hit target)"
+    },
+    "button.height.md": {
+      "type": "dimension",
+      "value": 40,
+      "description": "Default button height"
+    },
+    "button.height.lg": {
+      "type": "dimension",
+      "value": 44,
+      "description": "Large primary button height (meets iOS 44pt minimum natively)"
+    },
+    "button.paddingX.md": {
+      "type": "dimension",
+      "value": "{scale.space.4}",
+      "description": "Horizontal padding for default buttons"
+    },
+    "input.height.md": {
+      "type": "dimension",
+      "value": 40,
+      "description": "Default single-line text input height"
+    },
+    "input.paddingX": {
+      "type": "dimension",
+      "value": "{scale.space.3}",
+      "description": "Horizontal padding inside text inputs"
+    },
+    "card.padding": {
+      "type": "dimension",
+      "value": "{space.card}",
+      "description": "Internal padding for card header, body, and footer"
+    },
+    "switch.width": {
+      "type": "dimension",
+      "value": 44,
+      "description": "Track width for binary toggle switch"
+    },
+    "switch.height": {
+      "type": "dimension",
+      "value": 24,
+      "description": "Track height for binary toggle switch"
+    }
+  }
+}

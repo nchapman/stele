@@ -1,0 +1,91 @@
+{
+  "id": "input",
+  "name": "Input",
+  "category": "forms",
+  "status": "canonical",
+  "version": "1.1.0",
+  "description": "Single-line text input field with clear border states, accessible labeling, and inline validation feedback.",
+  "anatomy": [
+    { "part": "label", "description": "Visible field label placed above the field (never rely solely on placeholder)" },
+    { "part": "field", "description": "Text entry container with border, background, and focus ring" },
+    { "part": "leadingAdornment", "optional": true, "description": "Search icon or currency prefix" },
+    { "part": "trailingAdornment", "optional": true, "description": "Clear button or password visibility toggle" },
+    { "part": "helperOrError", "optional": true, "description": "Concise hint or validation error linked via aria-describedby" }
+  ],
+  "variants": ["default", "error"],
+  "sizes": ["md"],
+  "states": ["default", "focused", "filled", "error", "disabled", "readOnly"],
+  "props": [
+    { "name": "value", "type": "string", "description": "Controlled text value" },
+    { "name": "placeholder", "type": "string", "description": "Optional example input; must not replace visible label" },
+    { "name": "error", "type": "string", "description": "Validation message that activates error styling and screen-reader announcement" },
+    { "name": "disabled", "type": "boolean", "default": "false", "description": "Prevents editing" }
+  ],
+  "tokens": [
+    "color.background",
+    "color.foreground",
+    "color.muted.foreground",
+    "color.input",
+    "color.ring",
+    "color.destructive",
+    "radius.control",
+    "input.height.md",
+    "input.paddingX"
+  ],
+  "accessibility": {
+    "role": "textbox",
+    "minTouchTarget": { "ios": "44pt height", "android": "48dp height", "web": "40px height" },
+    "keyboard": ["Tab enters/exits field", "Escape clears optional search inputs"],
+    "screenReader": "Associate label, helper text, and error message programmatically; announce invalid state immediately on blur or submit."
+  },
+  "guidelines": {
+    "do": [
+      "Always pair inputs with a persistent visible label above the field.",
+      "Validate on blur or submit rather than flashing errors on the first keystroke."
+    ],
+    "dont": [
+      "Do not use placeholder text as the sole label.",
+      "Do not remove the focus ring without providing an equally high-contrast focus indicator."
+    ]
+  },
+  "platformDivergences": [
+    {
+      "platform": "ios",
+      "reason": "Uses native SwiftUI TextField inside a custom bordered container to preserve system AutoFill, dictation, and keyboard toolbar behavior."
+    },
+    {
+      "platform": "android",
+      "reason": "Wraps Compose OutlinedTextField styling with semantic DsTokens while keeping native IME actions and selection handles."
+    }
+  ],
+  "platforms": {
+    "web": {
+      "status": "stable",
+      "version": "1.1.0",
+      "symbol": "Input",
+      "importPath": "@/components/ui/input",
+      "snippet": "<Input type=\"email\" placeholder=\"you@example.com\" aria-invalid={Boolean(error)} />"
+    },
+    "ios": {
+      "status": "stable",
+      "version": "1.1.0",
+      "symbol": "DSTextField",
+      "importPath": "DesignSystemKit",
+      "snippet": "DSTextField(\"Email\", text: $email, placeholder: \"you@example.com\", error: emailError)"
+    },
+    "android": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "DsTextField",
+      "importPath": "com.acme.designsystem.components.DsTextField",
+      "snippet": "DsTextField(\n  label = \"Email\",\n  value = email,\n  onValueChange = { email = it },\n  errorMessage = emailError\n)"
+    },
+    "figma": {
+      "status": "stable",
+      "version": "1.1.0",
+      "symbol": "Components / Input",
+      "componentKey": "figma:cmp:input-v1",
+      "url": "https://figma.com/design/example-core-kit?node-id=102-44"
+    }
+  }
+}

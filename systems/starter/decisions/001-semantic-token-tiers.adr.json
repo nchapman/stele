@@ -1,0 +1,14 @@
+{
+  "id": "001-semantic-token-tiers",
+  "title": "Enforce a 3-Tier Token Architecture (Primitive → Semantic → Component)",
+  "status": "accepted",
+  "date": "2026-01-15",
+  "platforms": ["web", "ios", "android", "figma"],
+  "context": "When teams consumed raw palette tokens (like `zinc.500` or hex codes) directly in screens, adding Dark Mode and High Contrast required auditing hundreds of views per platform.",
+  "decision": "Split tokens into primitive, semantic, and component tiers. Semantic tokens carry theme modes (`light`, `dark`) and alias primitives via `{token.path}` syntax. Product code and AI agents must consume semantic or component tokens only.",
+  "consequences": [
+    "Theme switching works automatically across Web, iOS, and Android from a single token definition.",
+    "Automated contrast checks validate foreground/background semantic pairs in CI before any PR merges.",
+    "Legacy primitive/raw-hex usage is flagged automatically by `stele audit`."
+  ]
+}

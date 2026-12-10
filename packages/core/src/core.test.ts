@@ -1,0 +1,347 @@
+import path from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  auditSnippet,
+  buildDesignSystemFromData,
+  buildGapReport,
+  buildProposal,
+  contrastRatio,
+  emitPlatformArtifacts,
+  getParityMatrix,
+  loadDesignSystem,
+  publishProposalToGitHub,
+  queryTokens,
+  resolveAllTokens,
+  searchGuidelines,
+  SteleConfigSchema,
+} from "./index.js";
+
+const STARTER_DIR = path.resolve(import.meta.dirname, "../../../systems/starter");
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("@stele/core", () => {
+  it("loads and validates the starter design system cleanly", async () => {
+    const system = await loadDesignSystem(STARTER_DIR);
+
+    expect(system.config.id).toBe("shadcn-starter");
+    expect(system.validation.valid).toBe(true);
+    expect(system.validation.errors).toHaveLength(0);
+    expect(system.tokens.length).toBeGreaterThan(40);
+    expect(system.components.length).toBe(6);
+    expect(system.contrastChecks.every((c) => c.passes)).toBe(true);
+  });
+
+  it("rejects SteleConfig when defaultTheme is not listed in themes", () => {
+    const result = SteleConfigSchema.safeParse({
+      id: "bad-cfg",
+      name: "Bad Config",
+      version: "1.0.0",
+      themes: ["light", "dark"],
+      defaultTheme: "sepia",
+      platforms: [
+        { id: "web", name: "Web", kind: "code", language: "typescript" },
+      ],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("resolves theme-aware token aliases, native symbols, and rejects unknown themes", async () => {
+    const system = await loadDesignSystem(STARTER_DIR);
+    const light = queryTokens(system, {
+      platform: "ios",
+      theme: "light",
+      query: "color.primary",
+    });
+    const dark = queryTokens(system, {
+      platform: "ios",
+      theme: "dark",
+      query: "color.primary",
+    });
+
+    const lightPrimary = light.find((t) => t.path === "color.primary");
+    const darkPrimary = dark.find((t) => t.path === "color.primary");
+
+    expect(lightPrimary?.resolvedValue).toBe("#18181B");
+    expect(lightPrimary?.nativeSymbol).toBe("DSColor.primary");
+    expect(lightPrimary?.aliasChain).toEqual(["color.primary", "palette.zinc.900"]);
+    expect(darkPrimary?.resolvedValue).toBe("#FAFAFA");
+
+    expect(() =>
+      queryTokens(system, { platform: "ios", theme: "nonexistent" }),
+    ).toThrow(/Unknown theme/);
+  });
+
+  it("detects circular token aliases", () => {
+    const raw = new Map([
+      [
+        "a",
+        {
+          path: "a",
+          tier: "semantic" as const,
+          file: "semantic.json",
+          entry: { type: "color" as const, value: "{b}", description: "" },
+        },
+      ],
+      [
+        "b",
+        {
+          path: "b",
+          tier: "semantic" as const,
+          file: "semantic.json",
+          entry: { type: "color" as const, value: "{a}", description: "" },
+        },
+      ],
+    ]);
+
+    const res = resolveAllTokens(raw, ["light"], "light", []);
+    expect(res.errors.length).toBeGreaterThan(0);
+    expect(res.errors[0]).toContain("Circular token alias");
+  });
+
+  it("calculates WCAG 2.1 contrast ratios without rounding failing ratios up", () => {
+    expect(contrastRatio("#000000", "#FFFFFF")).toBe(21);
+    expect(contrastRatio("#FFFFFF", "#FFFFFF")).toBe(1);
+    expect(contrastRatio("#FFFFFF", "#DC2626")).toBeGreaterThan(4.5);
+    // #767676 on #FFFFFF is ~4.54:1 (passes); #777777 on #FFFFFF is ~4.478:1 (must not round up to 4.5)
+    expect(contrastRatio("#777777", "#FFFFFF")).toBeLessThan(4.5);
+  });
+
+  it("emits standalone Swift, Kotlin, CSS/TS, and Figma artifacts matching every native symbol", async () => {
+    const system = await loadDesignSystem(STARTER_DIR);
+    const artifacts = emitPlatformArtifacts(system);
+
+    const paths = artifacts.map((a) => a.path);
+    expect(paths).toEqual([
+      "web/tokens.css",
+      "web/tokens.ts",
+      "ios/SteleTokens.swift",
+      "android/SteleTokens.kt",
+      "figma/figma-variables.json",
+    ]);
+
+    const swift = artifacts.find((a) => a.path === "ios/SteleTokens.swift")!.content;
+    const kotlin = artifacts.find((a) => a.path === "android/SteleTokens.kt")!.content;
+
+    // Verify standalone Swift compiles without external UIColor(rgb:) helpers
+    expect(swift).toContain("init(dsRgb rgb: UInt32)");
+    expect(swift).not.toContain("UIColor(rgb:");
+
+    // Verify every non-deprecated semantic & component token symbol exists in Swift & Kotlin output
+    for (const token of system.tokens) {
+      if (token.deprecated || token.tier === "primitive") continue;
+      const iosSym = token.nativeSymbols["ios"]!;
+      const [swiftEnum, swiftProp] = iosSym.split(".");
+      expect(swift).toContain(`public enum ${swiftEnum}`);
+      expect(swift).toContain(`public static let ${swiftProp}`);
+
+      const androidSym = token.nativeSymbols["android"]!;
+      const [ktObj, ktProp] = androidSym.split(".");
+      expect(kotlin).toContain(`object ${ktObj}`);
+      expect(kotlin).toContain(`val ${ktProp}`);
+    }
+  });
+
+  it("sanitizes newlines in descriptions and hyphenated theme names in emitters", async () => {
+    const starter = await loadDesignSystem(STARTER_DIR);
+    const customConfig = SteleConfigSchema.parse({
+      ...starter.config,
+      themes: ["light", "high-contrast"],
+      defaultTheme: "light",
+      contrastPairs: [],
+    });
+
+    const customSystem = buildDesignSystemFromData({
+      rootDir: starter.rootDir,
+      config: customConfig,
+      tokenFiles: [
+        {
+          file: "tokens/semantic.tokens.json",
+          data: {
+            tier: "semantic",
+            description: "custom",
+            tokens: {
+              "color.brand": {
+                type: "color",
+                value: { light: "#111111", "high-contrast": "#000000" },
+                description: "Line one\nlet injected = true",
+              },
+            },
+          },
+        },
+      ],
+      components: [],
+      patterns: [],
+      decisions: [],
+    });
+
+    const artifacts = emitPlatformArtifacts(customSystem);
+    const swift = artifacts.find((a) => a.path === "ios/SteleTokens.swift")!.content;
+    const kotlin = artifacts.find((a) => a.path === "android/SteleTokens.kt")!.content;
+
+    expect(swift).not.toContain("\nlet injected = true");
+    expect(kotlin).toContain("val DsHighContrastColors = DsColorPalette");
+  });
+
+  it("audits snippets with boundary-aware matching and 6/8-digit hex detection", async () => {
+    const system = await loadDesignSystem(STARTER_DIR);
+    const snippet = [
+      `const badgeStyle = { color: "#DC2626", background: "var(--ds-color-legacy-gray)" };`,
+      `const space = "scale.space.12";`,
+      `const compose = Color(0xffdc2626);`,
+      `<a href="#bad">Anchor</a>`,
+    ].join("\n");
+
+    const result = auditSnippet(system, { platform: "web", code: snippet });
+
+    expect(result.passed).toBe(false);
+    // Should match #DC2626 and 0xffdc2626, NOT href="#bad"
+    expect(result.summary.errors).toBe(2);
+    // Should match scale.space.12 ONLY, not falsely trigger scale.space.1
+    const spaceFindings = result.findings.filter((f) => f.match.startsWith("scale.space"));
+    expect(spaceFindings).toHaveLength(1);
+    expect(spaceFindings[0]?.match).toBe("scale.space.12");
+    expect(
+      result.findings.some(
+        (f) => f.rule === "no-deprecated-token" && f.suggestion?.includes("color.muted.foreground"),
+      ),
+    ).toBe(true);
+  });
+
+  it("builds valid GitHub PR proposals, blocks contrast failures, and publishes with rootPath & labels", async () => {
+    const system = await loadDesignSystem(STARTER_DIR);
+
+    const validProposal = buildProposal(system, {
+      title: "Add info semantic color",
+      rationale: "Need a semantic info surface for privacy explainer banners across all apps.",
+      author: "designer-agent",
+      source: "figma-mcp",
+      operations: [
+        {
+          kind: "upsert_token",
+          tier: "semantic",
+          tokenPath: "color.info",
+          entry: {
+            type: "color",
+            value: { light: "{palette.blue.600}", dark: "{palette.blue.500}" },
+            description: "Informational banner and link highlight color",
+          },
+        },
+        {
+          kind: "upsert_token",
+          tier: "semantic",
+          tokenPath: "color.info.foreground",
+          entry: {
+            type: "color",
+            value: { light: "{palette.white}", dark: "{palette.white}" },
+            description: "Text on info surface",
+          },
+        },
+      ],
+    });
+
+    expect(validProposal.validation.valid).toBe(true);
+    expect(validProposal.prTitle).toBe("[Stele] Add info semantic color");
+    expect(validProposal.filePatches).toHaveLength(1);
+    expect(validProposal.filePatches[0]?.summary).toContain("color.info");
+    expect(validProposal.filePatches[0]?.summary).toContain("color.info.foreground");
+
+    // Mock GitHub API to verify rootPath prefixing + label application
+    const calls: Array<{ url: string; method: string }> = [];
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const url = String(input);
+      const method = init?.method ?? "GET";
+      calls.push({ url, method });
+      if (url.includes("/git/ref/heads/")) {
+        return new Response(JSON.stringify({ object: { sha: "base123" } }), { status: 200 });
+      }
+      if (url.endsWith("/git/refs")) {
+        return new Response(JSON.stringify({ ref: "refs/heads/test" }), { status: 201 });
+      }
+      if (url.includes("/contents/") && method === "GET") {
+        return new Response(JSON.stringify({ sha: "file456" }), { status: 200 });
+      }
+      if (url.includes("/contents/") && method === "PUT") {
+        return new Response(JSON.stringify({ commit: { sha: "commit789" } }), { status: 200 });
+      }
+      if (url.endsWith("/pulls")) {
+        return new Response(
+          JSON.stringify({ html_url: "https://github.com/acme-org/design-system/pull/42", number: 42 }),
+          { status: 201 },
+        );
+      }
+      if (url.endsWith("/issues/42/labels")) {
+        return new Response(JSON.stringify([]), { status: 200 });
+      }
+      return new Response("not found", { status: 404 });
+    });
+
+    const systemWithRootPath = {
+      ...system,
+      config: {
+        ...system.config,
+        github: { ...system.config.github!, rootPath: "systems/starter" },
+      },
+    };
+    const published = await publishProposalToGitHub(systemWithRootPath, validProposal, {
+      token: "ghp_test",
+      dryRun: false,
+    });
+
+    expect(published.mode).toBe("published");
+    expect(published.number).toBe(42);
+    expect(
+      calls.some((c) => c.method === "PUT" && c.url.includes("/contents/systems/starter/tokens/semantic.tokens.json")),
+    ).toBe(true);
+    expect(calls.some((c) => c.method === "POST" && c.url.endsWith("/issues/42/labels"))).toBe(true);
+
+    // Contrast-breaking proposal must fail validation
+    const failingProposal = buildProposal(system, {
+      title: "Low-contrast primary color",
+      rationale: "Testing automated WCAG guardrails on PR proposals.",
+      author: "coding-agent",
+      source: "coding-agent",
+      operations: [
+        {
+          kind: "upsert_token",
+          tier: "semantic",
+          tokenPath: "color.primary",
+          entry: {
+            type: "color",
+            value: { light: "{palette.zinc.100}", dark: "{palette.zinc.50}" },
+            description: "Intentionally broken contrast",
+          },
+        },
+      ],
+    });
+
+    expect(failingProposal.validation.valid).toBe(false);
+    expect(failingProposal.validation.errors.some((e) => e.code === "CONTRAST_FAILURE")).toBe(true);
+  });
+
+  it("computes cross-platform parity matrix, guidelines search, and gap reports", async () => {
+    const system = await loadDesignSystem(STARTER_DIR);
+    const parity = getParityMatrix(system);
+    const dialogRow = parity.find((r) => r.componentId === "dialog");
+
+    expect(dialogRow?.platforms["web"]?.status).toBe("stable");
+    expect(dialogRow?.platforms["android"]?.status).toBe("planned");
+
+    const guidelines = searchGuidelines(system, { query: "destructive", platform: "ios" });
+    expect(guidelines.patterns.some((p) => p.id === "destructive-actions")).toBe(true);
+
+    const gap = buildGapReport(system, {
+      title: "Need compact tertiary button for Android toolbar",
+      platform: "android",
+      componentId: "button",
+      context: "Toolbar actions need a 32dp visual height with 48dp touch target.",
+      workaround: "Wrapped Material TextButton locally.",
+      reporter: "claude-code",
+    });
+
+    expect(gap.issueTitle).toContain("[System Gap][android]");
+    expect(gap.labels).toContain("platform:android");
+  });
+});

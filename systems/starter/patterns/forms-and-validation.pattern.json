@@ -1,0 +1,19 @@
+{
+  "id": "forms-and-validation",
+  "title": "Forms & Inline Validation",
+  "category": "interaction",
+  "platforms": ["web", "ios", "android", "figma"],
+  "components": ["input", "button", "switch"],
+  "summary": "Keep forms single-column, visibly labeled, and validate on blur or submission with concrete recovery guidance.",
+  "rules": [
+    "Place field labels above inputs; never rely on placeholder text as a label.",
+    "Use `space.stack` (16) between vertical fields and `space.inline` (8) between label and input.",
+    "Show validation errors inline beneath the offending field using `color.destructive` and explain how to fix the issue.",
+    "Avoid disabling submit buttons silently without explaining what is missing; validate on submit and focus the first invalid field."
+  ],
+  "platformNotes": {
+    "ios": "Use `.submitLabel(.done)` / `.next` and respect keyboard avoidance so the focused field and error text stay visible.",
+    "android": "Use `ImeAction.Next` / `ImeAction.Done` and move focus cleanly across fields.",
+    "web": "Bind `aria-invalid` and `aria-describedby` to the inline error element."
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "id": "badge",
+  "name": "Badge",
+  "category": "feedback",
+  "status": "canonical",
+  "version": "1.0.0",
+  "description": "Compact non-interactive status or category pill used to highlight state, platform, or count.",
+  "anatomy": [
+    { "part": "container", "description": "Pill container using semantic fill or subtle border" },
+    { "part": "dot", "optional": true, "description": "6px status indicator dot" },
+    { "part": "label", "description": "1–2 word status or category label" }
+  ],
+  "variants": ["default", "secondary", "outline", "success", "warning", "destructive"],
+  "sizes": ["sm", "md"],
+  "states": ["default"],
+  "props": [
+    { "name": "variant", "type": "'default' | 'secondary' | 'outline' | 'success' | 'warning' | 'destructive'", "default": "'secondary'", "description": "Semantic status role" }
+  ],
+  "tokens": [
+    "color.primary",
+    "color.primary.foreground",
+    "color.secondary",
+    "color.secondary.foreground",
+    "color.success",
+    "color.success.foreground",
+    "color.warning",
+    "color.warning.foreground",
+    "color.destructive",
+    "color.destructive.foreground",
+    "color.border",
+    "radius.badge",
+    "font.size.xs"
+  ],
+  "accessibility": {
+    "role": "status",
+    "minTouchTarget": { "ios": "Non-interactive", "android": "Non-interactive", "web": "Non-interactive" },
+    "keyboard": ["Not focusable unless rendered as an interactive filter chip"],
+    "screenReader": "Ensure badge text conveys meaning without relying solely on color (e.g., 'Protected' instead of a green empty dot)."
+  },
+  "guidelines": {
+    "do": [
+      "Keep badge text to 1–2 concise words.",
+      "Use semantic variants (`success`, `warning`, `destructive`) only when communicating real state."
+    ],
+    "dont": [
+      "Do not use a Badge as a clickable button; use Button (`size='sm'`) or a dedicated Chip."
+    ]
+  },
+  "platformDivergences": [],
+  "platforms": {
+    "web": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "Badge",
+      "importPath": "@/components/ui/badge",
+      "snippet": "<Badge variant=\"success\">Protected</Badge>"
+    },
+    "ios": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "DSBadge",
+      "importPath": "DesignSystemKit",
+      "snippet": "DSBadge(\"Protected\", variant: .success)"
+    },
+    "android": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "DsBadge",
+      "importPath": "com.acme.designsystem.components.DsBadge",
+      "snippet": "DsBadge(text = \"Protected\", variant = DsBadgeVariant.Success)"
+    },
+    "figma": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "Components / Badge",
+      "componentKey": "figma:cmp:badge-v1",
+      "url": "https://figma.com/design/example-core-kit?node-id=104-19"
+    }
+  }
+}

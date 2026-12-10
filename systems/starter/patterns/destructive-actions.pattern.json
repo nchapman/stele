@@ -1,0 +1,19 @@
+{
+  "id": "destructive-actions",
+  "title": "Destructive Actions & Confirmation",
+  "category": "safety",
+  "platforms": ["web", "ios", "android", "figma"],
+  "components": ["button", "dialog"],
+  "summary": "Protect irreversible actions with explicit verb labels, destructive semantic tokens, and platform-idiomatic confirmation.",
+  "rules": [
+    "Always pair `color.destructive` with explicit verb-noun copy (e.g., 'Delete history', 'Reset settings').",
+    "For reversible deletions, prefer immediate action + Undo toast rather than a blocking confirmation dialog.",
+    "For irreversible actions, require a Dialog explaining exactly what will be lost.",
+    "Never default keyboard focus to the destructive confirm button when a Dialog opens."
+  ],
+  "platformNotes": {
+    "ios": "Use SwiftUI `.confirmationDialog` or `.alert` with `Button(role: .destructive)` so iOS applies native red emphasis and placement.",
+    "android": "Place Cancel to the left of the destructive confirmation button in Material 3 AlertDialog.",
+    "web": "Use `role='alertdialog'` and place the secondary Cancel button beside the `destructive` Button."
+  }
+}

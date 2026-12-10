@@ -1,0 +1,85 @@
+{
+  "id": "switch",
+  "name": "Switch",
+  "category": "forms",
+  "status": "canonical",
+  "version": "1.0.0",
+  "description": "Binary toggle that immediately activates or deactivates a single setting without requiring a separate Save button.",
+  "anatomy": [
+    { "part": "track", "description": "Pill-shaped toggle background reflecting checked/unchecked state" },
+    { "part": "thumb", "description": "Circular knob animating smoothly between ends" },
+    { "part": "label", "description": "Clear setting title and optional helper description" }
+  ],
+  "variants": ["default"],
+  "sizes": ["md"],
+  "states": ["unchecked", "checked", "focused", "disabled"],
+  "props": [
+    { "name": "checked", "type": "boolean", "description": "Current on/off state" },
+    { "name": "onCheckedChange", "type": "(checked: boolean) => void", "description": "Invoked immediately on toggle" },
+    { "name": "disabled", "type": "boolean", "default": "false", "description": "Locks setting state" }
+  ],
+  "tokens": [
+    "color.primary",
+    "color.input",
+    "color.background",
+    "color.ring",
+    "switch.width",
+    "switch.height",
+    "motion.duration.normal"
+  ],
+  "accessibility": {
+    "role": "switch",
+    "minTouchTarget": { "ios": "44x44pt", "android": "48x48dp", "web": "44x24px with full label click target" },
+    "keyboard": ["Space toggles state", "Tab moves focus"],
+    "screenReader": "Expose aria-checked / native Toggle trait and announce setting name cleanly."
+  },
+  "guidelines": {
+    "do": [
+      "Apply changes immediately when toggled; do not pair with a Save button.",
+      "Phrase labels positively ('Block third-party trackers', not 'Disable tracker blocking')."
+    ],
+    "dont": [
+      "Do not use a Switch inside a multi-select list where a Checkbox is expected."
+    ]
+  },
+  "platformDivergences": [
+    {
+      "platform": "ios",
+      "reason": "Uses native SwiftUI Toggle with brand tint (`DSColor.primary`) so users get native iOS haptics, spring physics, and Accessibility On/Off labels."
+    },
+    {
+      "platform": "android",
+      "reason": "Uses Material 3 Switch geometry (52x32dp) with DsTokens color palette for native Android feel."
+    }
+  ],
+  "platforms": {
+    "web": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "Switch",
+      "importPath": "@/components/ui/switch",
+      "snippet": "<Switch checked={enabled} onCheckedChange={setEnabled} aria-label=\"Block trackers\" />"
+    },
+    "ios": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "DSToggle",
+      "importPath": "DesignSystemKit",
+      "snippet": "DSToggle(\"Block trackers\", isOn: $enabled)"
+    },
+    "android": {
+      "status": "beta",
+      "version": "0.8.0",
+      "symbol": "DsSwitch",
+      "importPath": "com.acme.designsystem.components.DsSwitch",
+      "snippet": "DsSwitch(checked = enabled, onCheckedChange = { enabled = it })"
+    },
+    "figma": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "Components / Switch",
+      "componentKey": "figma:cmp:switch-v1",
+      "url": "https://figma.com/design/example-core-kit?node-id=105-31"
+    }
+  }
+}

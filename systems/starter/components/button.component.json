@@ -1,0 +1,98 @@
+{
+  "id": "button",
+  "name": "Button",
+  "category": "actions",
+  "status": "canonical",
+  "version": "1.2.0",
+  "description": "Triggers an immediate action or submits a form. Supports clear visual hierarchy from primary to ghost and destructive actions.",
+  "anatomy": [
+    { "part": "container", "description": "Interactive clickable/tappable surface with focus ring and hit target" },
+    { "part": "leadingIcon", "optional": true, "description": "16px icon clarifying the action" },
+    { "part": "label", "description": "Concise verb-first action text (1–3 words)" },
+    { "part": "trailingIcon", "optional": true, "description": "Directional or menu chevron icon" },
+    { "part": "spinner", "optional": true, "description": "Inline activity indicator shown during loading state" }
+  ],
+  "variants": ["default", "secondary", "outline", "ghost", "destructive"],
+  "sizes": ["sm", "md", "lg", "icon"],
+  "states": ["default", "hover", "pressed", "focused", "disabled", "loading"],
+  "props": [
+    { "name": "variant", "type": "'default' | 'secondary' | 'outline' | 'ghost' | 'destructive'", "default": "'default'", "description": "Visual emphasis tier" },
+    { "name": "size", "type": "'sm' | 'md' | 'lg' | 'icon'", "default": "'md'", "description": "Control height and horizontal padding" },
+    { "name": "disabled", "type": "boolean", "default": "false", "description": "Prevents interaction and reduces visual contrast" },
+    { "name": "loading", "type": "boolean", "default": "false", "description": "Disables double submission and displays an inline progress indicator" }
+  ],
+  "tokens": [
+    "color.primary",
+    "color.primary.foreground",
+    "color.secondary",
+    "color.secondary.foreground",
+    "color.destructive",
+    "color.destructive.foreground",
+    "color.accent",
+    "color.border",
+    "color.ring",
+    "radius.control",
+    "button.height.sm",
+    "button.height.md",
+    "button.height.lg",
+    "button.paddingX.md",
+    "motion.duration.fast"
+  ],
+  "accessibility": {
+    "role": "button",
+    "minTouchTarget": { "ios": "44x44pt", "android": "48x48dp", "web": "36x36px (44px on coarse pointer)" },
+    "keyboard": ["Enter activates", "Space activates", "Tab moves focus with visible focus ring"],
+    "screenReader": "Announce concise action label plus disabled/busy state; icon-only buttons require an explicit accessibility label."
+  },
+  "guidelines": {
+    "do": [
+      "Use at most one primary (`default`) button per visible view or dialog footer.",
+      "Keep labels short and action-oriented (e.g., 'Save changes', 'Delete account').",
+      "Preserve button width when transitioning into the loading state to avoid layout shift."
+    ],
+    "dont": [
+      "Do not use a Button for in-page navigation that should be a Link.",
+      "Do not rely on color alone to distinguish destructive actions—pair with clear copy and confirmation."
+    ]
+  },
+  "platformDivergences": [
+    {
+      "platform": "ios",
+      "reason": "Apple HIG specifies 44x44pt minimum hit area and subtle scale/opacity press feedback rather than Material ripple."
+    },
+    {
+      "platform": "android",
+      "reason": "Material 3 expects a bounded ripple indication and a 48x48dp minimum touch target wrapper even for compact visual heights."
+    }
+  ],
+  "platforms": {
+    "web": {
+      "status": "stable",
+      "version": "1.2.0",
+      "symbol": "Button",
+      "importPath": "@/components/ui/button",
+      "snippet": "<Button variant=\"default\" size=\"md\" onClick={handleSave}>\n  Save changes\n</Button>"
+    },
+    "ios": {
+      "status": "stable",
+      "version": "1.2.0",
+      "symbol": "DSButton",
+      "importPath": "DesignSystemKit",
+      "snippet": "DSButton(\"Save changes\", variant: .primary, size: .md) {\n  handleSave()\n}"
+    },
+    "android": {
+      "status": "stable",
+      "version": "1.1.0",
+      "symbol": "DsButton",
+      "importPath": "com.acme.designsystem.components.DsButton",
+      "snippet": "DsButton(\n  text = \"Save changes\",\n  variant = DsButtonVariant.Primary,\n  onClick = { handleSave() }\n)"
+    },
+    "figma": {
+      "status": "stable",
+      "version": "1.2.0",
+      "symbol": "Components / Button",
+      "componentKey": "figma:cmp:button-v1",
+      "url": "https://figma.com/design/example-core-kit?node-id=101-12"
+    }
+  }
+}

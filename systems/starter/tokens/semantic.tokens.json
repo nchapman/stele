@@ -1,0 +1,168 @@
+{
+  "tier": "semantic",
+  "description": "Role-based tokens matching shadcn/ui semantics across light and dark themes. Product code should consume semantic or component tokens.",
+  "tokens": {
+    "color.background": {
+      "type": "color",
+      "value": { "light": "{palette.white}", "dark": "{palette.zinc.950}" },
+      "description": "Primary canvas / window background"
+    },
+    "color.foreground": {
+      "type": "color",
+      "value": { "light": "{palette.zinc.950}", "dark": "{palette.zinc.50}" },
+      "description": "Primary text and icon color on background"
+    },
+    "color.card": {
+      "type": "color",
+      "value": { "light": "{palette.white}", "dark": "{palette.zinc.900}" },
+      "description": "Elevated card and panel surface"
+    },
+    "color.card.foreground": {
+      "type": "color",
+      "value": { "light": "{palette.zinc.950}", "dark": "{palette.zinc.50}" },
+      "description": "Primary text on card surfaces"
+    },
+    "color.popover": {
+      "type": "color",
+      "value": { "light": "{palette.white}", "dark": "{palette.zinc.900}" },
+      "description": "Floating menu, tooltip, and dialog surface"
+    },
+    "color.popover.foreground": {
+      "type": "color",
+      "value": { "light": "{palette.zinc.950}", "dark": "{palette.zinc.50}" },
+      "description": "Primary text inside popovers and dialogs"
+    },
+    "color.primary": {
+      "type": "color",
+      "value": { "light": "{palette.zinc.900}", "dark": "{palette.zinc.50}" },
+      "description": "High-emphasis primary action fill"
+    },
+    "color.primary.foreground": {
+      "type": "color",
+      "value": { "light": "{palette.zinc.50}", "dark": "{palette.zinc.900}" },
+      "description": "Text/icon on primary fill"
+    },
+    "color.secondary": {
+      "type": "color",
+      "value": { "light": "{palette.zinc.100}", "dark": "{palette.zinc.800}" },
+      "description": "Medium-emphasis secondary surface and button fill"
+    },
+    "color.secondary.foreground": {
+      "type": "color",
+      "value": { "light": "{palette.zinc.900}", "dark": "{palette.zinc.50}" },
+      "description": "Text/icon on secondary fill"
+    },
+    "color.muted": {
+      "type": "color",
+      "value": { "light": "{palette.zinc.100}", "dark": "{palette.zinc.800}" },
+      "description": "Subtle recessed surface for helper containers and disabled controls"
+    },
+    "color.muted.foreground": {
+      "type": "color",
+      "value": { "light": "{palette.zinc.600}", "dark": "{palette.zinc.400}" },
+      "description": "Secondary labels, captions, and placeholder text"
+    },
+    "color.accent": {
+      "type": "color",
+      "value": { "light": "{palette.zinc.100}", "dark": "{palette.zinc.800}" },
+      "description": "Hover and active highlight surface for list items and ghost actions"
+    },
+    "color.accent.foreground": {
+      "type": "color",
+      "value": { "light": "{palette.zinc.900}", "dark": "{palette.zinc.50}" },
+      "description": "Text/icon on accent surface"
+    },
+    "color.destructive": {
+      "type": "color",
+      "value": { "light": "{palette.red.600}", "dark": "{palette.red.700}" },
+      "description": "Destructive action fill and critical error indicator"
+    },
+    "color.destructive.foreground": {
+      "type": "color",
+      "value": { "light": "{palette.white}", "dark": "{palette.red.50}" },
+      "description": "Text/icon on destructive fill"
+    },
+    "color.success": {
+      "type": "color",
+      "value": { "light": "{palette.green.700}", "dark": "{palette.green.700}" },
+      "description": "Positive confirmation status fill"
+    },
+    "color.success.foreground": {
+      "type": "color",
+      "value": { "light": "{palette.white}", "dark": "{palette.green.50}" },
+      "description": "Text/icon on success fill"
+    },
+    "color.warning": {
+      "type": "color",
+      "value": { "light": "{palette.amber.500}", "dark": "{palette.amber.400}" },
+      "description": "Caution and non-blocking warning fill"
+    },
+    "color.warning.foreground": {
+      "type": "color",
+      "value": { "light": "{palette.zinc.950}", "dark": "{palette.zinc.950}" },
+      "description": "Text/icon on warning fill"
+    },
+    "color.border": {
+      "type": "color",
+      "value": { "light": "{palette.zinc.200}", "dark": "{palette.zinc.800}" },
+      "description": "Default hairline divider and container stroke"
+    },
+    "color.input": {
+      "type": "color",
+      "value": { "light": "{palette.zinc.300}", "dark": "{palette.zinc.700}" },
+      "description": "Form field border color"
+    },
+    "color.ring": {
+      "type": "color",
+      "value": { "light": "{palette.blue.600}", "dark": "{palette.blue.500}" },
+      "description": "Keyboard focus ring color"
+    },
+    "color.legacy.gray": {
+      "type": "color",
+      "value": { "light": "{palette.zinc.500}", "dark": "{palette.zinc.400}" },
+      "description": "Legacy neutral text color from v0.",
+      "deprecated": {
+        "since": "1.0.0",
+        "replacement": "color.muted.foreground",
+        "reason": "Replaced by role-based muted foreground token for consistent contrast."
+      }
+    },
+
+    "space.inline": {
+      "type": "dimension",
+      "value": "{scale.space.2}",
+      "description": "Horizontal gap between adjacent controls or icon and label"
+    },
+    "space.stack": {
+      "type": "dimension",
+      "value": "{scale.space.4}",
+      "description": "Vertical spacing between form fields or stacked items"
+    },
+    "space.card": {
+      "type": "dimension",
+      "value": "{scale.space.6}",
+      "description": "Standard internal padding for cards and dialogs"
+    },
+    "space.section": {
+      "type": "dimension",
+      "value": "{scale.space.8}",
+      "description": "Vertical rhythm separating page sections"
+    },
+
+    "radius.control": {
+      "type": "dimension",
+      "value": "{scale.radius.md}",
+      "description": "Default corner radius for buttons, inputs, and interactive controls"
+    },
+    "radius.card": {
+      "type": "dimension",
+      "value": "{scale.radius.lg}",
+      "description": "Corner radius for cards, sheets, and dialogs"
+    },
+    "radius.badge": {
+      "type": "dimension",
+      "value": "{scale.radius.full}",
+      "description": "Pill radius for status badges"
+    }
+  }
+}

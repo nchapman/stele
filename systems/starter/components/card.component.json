@@ -1,0 +1,80 @@
+{
+  "id": "card",
+  "name": "Card",
+  "category": "layout",
+  "status": "canonical",
+  "version": "1.0.0",
+  "description": "Structured container grouping related information and actions on a distinct surface with hairline border.",
+  "anatomy": [
+    { "part": "root", "description": "Rounded container using card surface and border tokens" },
+    { "part": "header", "optional": true, "description": "Title, description, and optional top-right action slot" },
+    { "part": "content", "description": "Primary body region" },
+    { "part": "footer", "optional": true, "description": "Action row or metadata footer" }
+  ],
+  "variants": ["default", "interactive", "muted"],
+  "sizes": ["md"],
+  "states": ["default", "hover", "focused"],
+  "props": [
+    { "name": "variant", "type": "'default' | 'interactive' | 'muted'", "default": "'default'", "description": "Visual treatment for static vs clickable cards" }
+  ],
+  "tokens": [
+    "color.card",
+    "color.card.foreground",
+    "color.muted",
+    "color.border",
+    "radius.card",
+    "card.padding",
+    "space.stack"
+  ],
+  "accessibility": {
+    "role": "region",
+    "minTouchTarget": { "ios": "Full card when interactive", "android": "Full card when interactive", "web": "Full card when interactive" },
+    "keyboard": ["Interactive cards must be focusable via Tab and activate with Enter/Space"],
+    "screenReader": "Avoid nesting interactive controls inside a clickable card; expose clear heading structure inside header."
+  },
+  "guidelines": {
+    "do": [
+      "Use hairline borders (`color.border`) rather than heavy drop shadows to separate surfaces.",
+      "Keep card padding consistent (`card.padding`) across header, content, and footer."
+    ],
+    "dont": [
+      "Do not nest cards more than one level deep."
+    ]
+  },
+  "platformDivergences": [
+    {
+      "platform": "ios",
+      "reason": "In grouped iOS Settings screens, prefer native InsetGroupedList styling instead of manually stacking Cards."
+    }
+  ],
+  "platforms": {
+    "web": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "Card",
+      "importPath": "@/components/ui/card",
+      "snippet": "<Card>\n  <CardHeader>\n    <CardTitle>Sync Status</CardTitle>\n  </CardHeader>\n  <CardContent>All devices up to date.</CardContent>\n</Card>"
+    },
+    "ios": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "DSCard",
+      "importPath": "DesignSystemKit",
+      "snippet": "DSCard {\n  Text(\"Sync Status\").font(.headline)\n  Text(\"All devices up to date.\")\n}"
+    },
+    "android": {
+      "status": "beta",
+      "version": "0.9.0",
+      "symbol": "DsCard",
+      "importPath": "com.acme.designsystem.components.DsCard",
+      "snippet": "DsCard {\n  Text(\"Sync Status\")\n  Text(\"All devices up to date.\")\n}"
+    },
+    "figma": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "Components / Card",
+      "componentKey": "figma:cmp:card-v1",
+      "url": "https://figma.com/design/example-core-kit?node-id=103-08"
+    }
+  }
+}
