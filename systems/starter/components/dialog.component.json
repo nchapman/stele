@@ -71,12 +71,26 @@
       "importPath": "DesignSystemKit",
       "snippet": ".dsAlert(\"Clear browsing data?\", isPresented: $showAlert, role: .destructive) {\n  clearData()\n}"
     },
+    "macos": {
+      "status": "beta",
+      "version": "0.9.0",
+      "symbol": "DSAlertDialog",
+      "importPath": "DesignSystemMac",
+      "snippet": ".dsAlert(\"Clear browsing data?\", isPresented: $showAlert, role: .destructive) {\n  clearData()\n}"
+    },
     "android": {
       "status": "planned",
       "version": "0.0.0",
       "symbol": "DsDialog",
       "importPath": "com.acme.designsystem.components.DsDialog",
       "snippet": "// Planned: wrap Material 3 AlertDialog with DsTokens"
+    },
+    "windows": {
+      "status": "planned",
+      "version": "0.0.0",
+      "symbol": "DsContentDialog",
+      "importPath": "Acme.DesignSystem",
+      "snippet": "<!-- Planned: WinUI ContentDialog styled with DsColorPopover -->"
     },
     "figma": {
       "status": "stable",

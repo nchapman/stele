@@ -73,12 +73,26 @@
       "importPath": "DesignSystemKit",
       "snippet": "DSTextField(\"Email\", text: $email, placeholder: \"you@example.com\", error: emailError)"
     },
+    "macos": {
+      "status": "stable",
+      "version": "1.1.0",
+      "symbol": "DSTextField",
+      "importPath": "DesignSystemMac",
+      "snippet": "DSTextField(\"Email\", text: $email, placeholder: \"you@example.com\", error: emailError)"
+    },
     "android": {
       "status": "stable",
       "version": "1.0.0",
       "symbol": "DsTextField",
       "importPath": "com.acme.designsystem.components.DsTextField",
       "snippet": "DsTextField(\n  label = \"Email\",\n  value = email,\n  onValueChange = { email = it },\n  errorMessage = emailError\n)"
+    },
+    "windows": {
+      "status": "beta",
+      "version": "0.9.0",
+      "symbol": "DsTextBoxStyle",
+      "importPath": "Acme.DesignSystem",
+      "snippet": "<TextBox Header=\"Email\" PlaceholderText=\"you@example.com\" Style=\"{StaticResource DsTextBoxStyle}\" />"
     },
     "figma": {
       "status": "stable",

@@ -67,12 +67,26 @@
       "importPath": "DesignSystemKit",
       "snippet": "DSToggle(\"Block trackers\", isOn: $enabled)"
     },
+    "macos": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "DSToggle",
+      "importPath": "DesignSystemMac",
+      "snippet": "DSToggle(\"Block trackers\", isOn: $enabled).toggleStyle(.switch)"
+    },
     "android": {
       "status": "beta",
       "version": "0.8.0",
       "symbol": "DsSwitch",
       "importPath": "com.acme.designsystem.components.DsSwitch",
       "snippet": "DsSwitch(checked = enabled, onCheckedChange = { enabled = it })"
+    },
+    "windows": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "DsToggleSwitch",
+      "importPath": "Acme.DesignSystem",
+      "snippet": "<ToggleSwitch Header=\"Block trackers\" IsOn=\"{x:Bind Enabled, Mode=TwoWay}\" />"
     },
     "figma": {
       "status": "stable",

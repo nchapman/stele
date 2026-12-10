@@ -62,12 +62,26 @@
       "importPath": "DesignSystemKit",
       "snippet": "DSBadge(\"Protected\", variant: .success)"
     },
+    "macos": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "DSBadge",
+      "importPath": "DesignSystemMac",
+      "snippet": "DSBadge(\"Protected\", variant: .success)"
+    },
     "android": {
       "status": "stable",
       "version": "1.0.0",
       "symbol": "DsBadge",
       "importPath": "com.acme.designsystem.components.DsBadge",
       "snippet": "DsBadge(text = \"Protected\", variant = DsBadgeVariant.Success)"
+    },
+    "windows": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "DsBadge",
+      "importPath": "Acme.DesignSystem",
+      "snippet": "<InfoBadge Value=\"Protected\" Background=\"{ThemeResource DsColorSuccess}\" Foreground=\"{ThemeResource DsColorSuccessForeground}\" />"
     },
     "figma": {
       "status": "stable",

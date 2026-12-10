@@ -118,7 +118,9 @@ describe("@stele/core", () => {
       "web/tokens.css",
       "web/tokens.ts",
       "ios/SteleTokens.swift",
+      "macos/SteleTokens.swift",
       "android/SteleTokens.kt",
+      "windows/SteleTokens.xaml",
       "figma/figma-variables.json",
     ]);
 

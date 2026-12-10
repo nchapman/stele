@@ -26,6 +26,15 @@
       "packageName": "DesignSystemKit"
     },
     {
+      "id": "macos",
+      "name": "macOS (SwiftUI)",
+      "kind": "code",
+      "language": "swift",
+      "unit": "pt",
+      "tokenPrefix": "DS",
+      "packageName": "DesignSystemMac"
+    },
+    {
       "id": "android",
       "name": "Android (Jetpack Compose)",
       "kind": "code",
@@ -33,6 +42,15 @@
       "unit": "dp",
       "tokenPrefix": "Ds",
       "packageName": "com.acme.designsystem"
+    },
+    {
+      "id": "windows",
+      "name": "Windows (WinUI 3)",
+      "kind": "code",
+      "language": "xml",
+      "unit": "epx",
+      "tokenPrefix": "Ds",
+      "packageName": "Acme.DesignSystem"
     },
     {
       "id": "figma",

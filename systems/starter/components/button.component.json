@@ -80,12 +80,26 @@
       "importPath": "DesignSystemKit",
       "snippet": "DSButton(\"Save changes\", variant: .primary, size: .md) {\n  handleSave()\n}"
     },
+    "macos": {
+      "status": "stable",
+      "version": "1.2.0",
+      "symbol": "DSButton",
+      "importPath": "DesignSystemMac",
+      "snippet": "DSButton(\"Save changes\", variant: .primary, size: .sm) {\n  handleSave()\n}"
+    },
     "android": {
       "status": "stable",
       "version": "1.1.0",
       "symbol": "DsButton",
       "importPath": "com.acme.designsystem.components.DsButton",
       "snippet": "DsButton(\n  text = \"Save changes\",\n  variant = DsButtonVariant.Primary,\n  onClick = { handleSave() }\n)"
+    },
+    "windows": {
+      "status": "stable",
+      "version": "1.1.0",
+      "symbol": "DsPrimaryButtonStyle",
+      "importPath": "Acme.DesignSystem",
+      "snippet": "<Button Content=\"Save changes\" Style=\"{StaticResource DsPrimaryButtonStyle}\" Click=\"OnSaveClick\" />"
     },
     "figma": {
       "status": "stable",
