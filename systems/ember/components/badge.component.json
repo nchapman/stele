@@ -1,0 +1,71 @@
+{
+  "id": "badge",
+  "name": "Badge",
+  "category": "display",
+  "status": "canonical",
+  "version": "1.2.0",
+  "description": "Crisp uppercase editorial section tag or reading-time pill.",
+  "anatomy": [
+    { "part": "surface", "description": "Compact bordered or tinted label container" },
+    { "part": "label", "description": "Short 1-2 word category or status tag" }
+  ],
+  "variants": ["default", "secondary", "outline"],
+  "sizes": ["sm", "md"],
+  "states": ["default"],
+  "props": [
+    {
+      "name": "variant",
+      "type": "'default' | 'secondary' | 'outline'",
+      "default": "'default'",
+      "description": "Visual prominence"
+    }
+  ],
+  "tokens": [
+    "color.primary",
+    "color.primary.foreground",
+    "color.muted",
+    "color.muted.foreground",
+    "color.border",
+    "radius.control"
+  ],
+  "accessibility": {
+    "role": "status",
+    "minTouchTarget": {},
+    "keyboard": [],
+    "screenReader": "Keep badge text concise; do not rely solely on color to communicate meaning."
+  },
+  "guidelines": {
+    "do": ["Use Ember badges for editorial sections like Essay, Dispatch, or Live."],
+    "dont": ["Do not use more than two badges on a single story card."]
+  },
+  "platformDivergences": [],
+  "platforms": {
+    "web": {
+      "status": "stable",
+      "version": "1.2.0",
+      "symbol": "EmberBadge",
+      "importPath": "@ember/ui/badge",
+      "snippet": "<EmberBadge variant=\"default\">Featured</EmberBadge>"
+    },
+    "ios": {
+      "status": "stable",
+      "version": "1.2.0",
+      "symbol": "EmberBadge",
+      "importPath": "EmberUI",
+      "snippet": "EmberBadge(\"Featured\")"
+    },
+    "android": {
+      "status": "stable",
+      "version": "1.2.0",
+      "symbol": "EmberBadge",
+      "importPath": "com.ember.designsystem.EmberBadge",
+      "snippet": "EmberBadge(label = \"Featured\")"
+    },
+    "figma": {
+      "status": "stable",
+      "version": "1.2.0",
+      "symbol": "Ember / Badge",
+      "componentKey": "figma:ember:badge"
+    }
+  }
+}

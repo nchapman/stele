@@ -1,0 +1,88 @@
+{
+  "id": "avatar",
+  "name": "Avatar",
+  "category": "display",
+  "status": "canonical",
+  "version": "1.0.0",
+  "description": "Circular user or workspace identity thumbnail with automatic initials fallback.",
+  "anatomy": [
+    { "part": "frame", "description": "Circular clipped container using radius.full" },
+    { "part": "image", "description": "Aspect-fill profile photo" },
+    { "part": "fallback", "description": "Centered 1-2 character initials on color.muted" }
+  ],
+  "variants": ["image", "initials"],
+  "sizes": ["sm", "md", "lg"],
+  "states": ["loaded", "fallback"],
+  "props": [
+    {
+      "name": "src",
+      "type": "string | undefined",
+      "description": "Profile image URL"
+    },
+    {
+      "name": "fallback",
+      "type": "string",
+      "description": "Initials shown when image is unavailable"
+    }
+  ],
+  "tokens": [
+    "color.muted",
+    "color.muted.foreground",
+    "color.border",
+    "radius.badge"
+  ],
+  "accessibility": {
+    "role": "img",
+    "minTouchTarget": {},
+    "keyboard": [],
+    "screenReader": "Provide descriptive alt text for the user's name; mark decorative avatars aria-hidden."
+  },
+  "guidelines": {
+    "do": ["Always provide a 1-2 letter initials fallback for offline or missing images."],
+    "dont": ["Do not use avatars for non-human product logos unless framed in a rounded-square badge."]
+  },
+  "platformDivergences": [],
+  "platforms": {
+    "web": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "Avatar",
+      "importPath": "@/components/ui/avatar",
+      "snippet": "<Avatar><AvatarImage src=\"/me.png\" alt=\"Ada\" /><AvatarFallback>AL</AvatarFallback></Avatar>"
+    },
+    "ios": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "DSAvatar",
+      "importPath": "DesignSystemKit",
+      "snippet": "DSAvatar(url: user.avatarURL, initials: \"AL\", size: .md)"
+    },
+    "macos": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "DSAvatar",
+      "importPath": "DesignSystemMac",
+      "snippet": "DSAvatar(url: user.avatarURL, initials: \"AL\", size: .md)"
+    },
+    "android": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "DsAvatar",
+      "importPath": "com.acme.designsystem.components.DsAvatar",
+      "snippet": "DsAvatar(imageUrl = user.avatarUrl, initials = \"AL\")"
+    },
+    "windows": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "PersonPicture",
+      "importPath": "Acme.DesignSystem",
+      "snippet": "<PersonPicture DisplayName=\"Ada Lovelace\" Initials=\"AL\" Width=\"40\" Height=\"40\" />"
+    },
+    "figma": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "Components / Avatar",
+      "componentKey": "figma:cmp:avatar-v1"
+    }
+  }
+}

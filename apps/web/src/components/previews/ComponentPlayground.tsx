@@ -489,6 +489,200 @@ function GenericTokenPreview({
   );
 }
 
+function AlertPreview({ variant }: PreviewControls) {
+  const isDestructive = variant === "destructive";
+  return (
+    <div
+      role="alert"
+      style={{
+        backgroundColor: "var(--ds-color-card)",
+        color: isDestructive
+          ? "var(--ds-color-destructive, var(--ds-color-card-foreground))"
+          : "var(--ds-color-card-foreground)",
+        border: `1px solid ${
+          isDestructive
+            ? "var(--ds-color-destructive, var(--ds-color-border))"
+            : "var(--ds-color-border)"
+        }`,
+        borderRadius: "var(--ds-radius-card, 12px)",
+        padding: "16px",
+      }}
+      className="w-full max-w-md text-left"
+    >
+      <div className="text-sm font-semibold">
+        {isDestructive ? "Sync failed" : "Heads up"}
+      </div>
+      <p
+        style={{
+          color: "var(--ds-color-muted-foreground, var(--ds-color-card-foreground))",
+        }}
+        className="mt-1 text-xs"
+      >
+        {isDestructive
+          ? "Check your network connection and retry syncing your tokens."
+          : "All design tokens are validated against WCAG AA contrast ratios."}
+      </p>
+    </div>
+  );
+}
+
+function AvatarPreview({ size }: PreviewControls) {
+  const px = size === "sm" ? 32 : size === "lg" ? 56 : 42;
+  return (
+    <div className="flex items-center gap-4">
+      <div
+        role="img"
+        aria-label="Ada Lovelace"
+        style={{
+          width: `${px}px`,
+          height: `${px}px`,
+          borderRadius: "var(--ds-radius-full, 9999px)",
+          backgroundColor: "var(--ds-color-muted)",
+          color: "var(--ds-color-muted-foreground)",
+          border: "1px solid var(--ds-color-border)",
+        }}
+        className="flex items-center justify-center text-xs font-semibold"
+      >
+        AL
+      </div>
+      <div className="text-left">
+        <div className="text-sm font-medium">Ada Lovelace</div>
+        <div
+          style={{ color: "var(--ds-color-muted-foreground)" }}
+          className="text-xs"
+        >
+          Design Systems Lead
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TabsPreview() {
+  const [active, setActive] = useState<"account" | "security" | "tokens">("account");
+  const tabs: Array<{ id: "account" | "security" | "tokens"; label: string; copy: string }> = [
+    { id: "account", label: "Account", copy: "Manage profile details and workspace preferences." },
+    { id: "security", label: "Security", copy: "Configure two-factor authentication and active sessions." },
+    { id: "tokens", label: "Tokens", copy: "Inspect semantic tokens synced across all platforms." },
+  ];
+  const current = tabs.find((t) => t.id === active)!;
+  return (
+    <div className="w-full max-w-md space-y-3 text-left">
+      <div
+        role="tablist"
+        style={{
+          backgroundColor: "var(--ds-color-muted)",
+          borderRadius: "var(--ds-radius-control, 8px)",
+          padding: "4px",
+        }}
+        className="inline-flex gap-1"
+      >
+        {tabs.map((tab) => {
+          const isSelected = tab.id === active;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              onClick={() => setActive(tab.id)}
+              style={{
+                backgroundColor: isSelected
+                  ? "var(--ds-color-background)"
+                  : "transparent",
+                color: isSelected
+                  ? "var(--ds-color-foreground)"
+                  : "var(--ds-color-muted-foreground)",
+                borderRadius: "var(--ds-radius-control, 6px)",
+              }}
+              className="cursor-pointer px-3 py-1.5 text-xs font-medium transition-colors"
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+      <div
+        role="tabpanel"
+        style={{
+          border: "1px solid var(--ds-color-border)",
+          borderRadius: "var(--ds-radius-card, 8px)",
+          padding: "14px",
+          color: "var(--ds-color-muted-foreground)",
+        }}
+        className="text-xs"
+      >
+        {current.copy}
+      </div>
+    </div>
+  );
+}
+
+function ToastPreview({ variant, open, onOpenChange }: PreviewControls) {
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => onOpenChange(true)}
+        style={{
+          backgroundColor: "var(--ds-color-primary)",
+          color: "var(--ds-color-primary-foreground)",
+          borderRadius: "var(--ds-radius-control, 8px)",
+          padding: "8px 14px",
+        }}
+        className="cursor-pointer text-xs font-medium"
+      >
+        Trigger Toast
+      </button>
+    );
+  }
+  const isDestructive = variant === "destructive";
+  return (
+    <div
+      role="status"
+      style={{
+        backgroundColor: "var(--ds-color-popover, var(--ds-color-card))",
+        color: "var(--ds-color-popover-foreground, var(--ds-color-card-foreground))",
+        border: `1px solid ${
+          isDestructive
+            ? "var(--ds-color-destructive, var(--ds-color-border))"
+            : "var(--ds-color-border)"
+        }`,
+        borderRadius: "var(--ds-radius-card, 12px)",
+        padding: "12px 16px",
+      }}
+      className="flex w-full max-w-md items-center justify-between gap-4 shadow-md"
+    >
+      <div className="text-left">
+        <div className="text-xs font-semibold">
+          {isDestructive ? "Failed to save token" : "Changes saved"}
+        </div>
+        <div
+          style={{ color: "var(--ds-color-muted-foreground)" }}
+          className="text-[11px]"
+        >
+          {isDestructive
+            ? "Contrast ratio fell below 4.5:1."
+            : "All 6 platform artifacts updated."}
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => onOpenChange(false)}
+        style={{
+          backgroundColor: "var(--ds-color-secondary, var(--ds-color-muted))",
+          color: "var(--ds-color-secondary-foreground, var(--ds-color-foreground))",
+          borderRadius: "var(--ds-radius-control, 6px)",
+          padding: "4px 10px",
+        }}
+        className="cursor-pointer text-xs font-medium"
+      >
+        Undo
+      </button>
+    </div>
+  );
+}
+
 export function ComponentPlayground({
   component,
   tokens,
@@ -636,6 +830,14 @@ export function ComponentPlayground({
           <SwitchPreview {...controls} />
         ) : component.id === "dialog" ? (
           <DialogPreview {...controls} />
+        ) : component.id === "alert" ? (
+          <AlertPreview {...controls} />
+        ) : component.id === "avatar" ? (
+          <AvatarPreview {...controls} />
+        ) : component.id === "tabs" ? (
+          <TabsPreview />
+        ) : component.id === "toast" ? (
+          <ToastPreview {...controls} />
         ) : (
           <GenericTokenPreview
             component={component}

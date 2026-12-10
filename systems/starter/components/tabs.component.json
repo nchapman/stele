@@ -1,0 +1,97 @@
+{
+  "id": "tabs",
+  "name": "Tabs",
+  "category": "navigation",
+  "status": "canonical",
+  "version": "1.0.0",
+  "description": "Switches between sibling views within the same context without navigating away.",
+  "anatomy": [
+    { "part": "list", "description": "Muted pill track housing tab triggers" },
+    { "part": "trigger", "description": "Selectable tab label with active surface" },
+    { "part": "content", "description": "Active tab panel" }
+  ],
+  "variants": ["segmented", "underline"],
+  "sizes": ["sm", "md"],
+  "states": ["inactive", "active", "focused", "disabled"],
+  "props": [
+    {
+      "name": "value",
+      "type": "string",
+      "description": "Currently active tab value"
+    }
+  ],
+  "tokens": [
+    "color.muted",
+    "color.muted.foreground",
+    "color.background",
+    "color.foreground",
+    "radius.control"
+  ],
+  "accessibility": {
+    "role": "tablist",
+    "minTouchTarget": { "ios": "44pt height", "android": "48dp height", "web": "36px height" },
+    "keyboard": ["Left/Right arrows move focus between tabs", "Home/End jump to first/last tab"],
+    "screenReader": "Expose tablist, tab with aria-selected, and tabpanel linked via aria-controls."
+  },
+  "guidelines": {
+    "do": ["Keep tab labels to 1-2 words and limit to 2-5 tabs."],
+    "dont": ["Do not use Tabs for sequential multi-step wizards."]
+  },
+  "platformDivergences": [
+    {
+      "platform": "ios",
+      "reason": "Use SwiftUI Picker with .pickerStyle(.segmented) for 2-4 sibling views to match iOS HIG."
+    },
+    {
+      "platform": "android",
+      "reason": "Use Material 3 PrimaryTabRow with animated underline indicator."
+    },
+    {
+      "platform": "windows",
+      "reason": "Use WinUI SelectorBar for in-page view switching."
+    }
+  ],
+  "platforms": {
+    "web": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "Tabs",
+      "importPath": "@/components/ui/tabs",
+      "snippet": "<Tabs defaultValue=\"account\"><TabsList><TabsTrigger value=\"account\">Account</TabsTrigger><TabsTrigger value=\"security\">Security</TabsTrigger></TabsList></Tabs>"
+    },
+    "ios": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "Picker(.segmented)",
+      "importPath": "SwiftUI",
+      "snippet": "Picker(\"Section\", selection: $tab) { Text(\"Account\").tag(0); Text(\"Security\").tag(1) }.pickerStyle(.segmented)"
+    },
+    "macos": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "Picker(.segmented)",
+      "importPath": "SwiftUI",
+      "snippet": "Picker(\"Section\", selection: $tab) { Text(\"Account\").tag(0); Text(\"Security\").tag(1) }.pickerStyle(.segmented)"
+    },
+    "android": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "PrimaryTabRow",
+      "importPath": "androidx.compose.material3.PrimaryTabRow",
+      "snippet": "PrimaryTabRow(selectedTabIndex = tab) { Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(\"Account\") }) }"
+    },
+    "windows": {
+      "status": "beta",
+      "version": "0.9.0",
+      "symbol": "SelectorBar",
+      "importPath": "Acme.DesignSystem",
+      "snippet": "<SelectorBar><SelectorBarItem Text=\"Account\" IsSelected=\"True\" /><SelectorBarItem Text=\"Security\" /></SelectorBar>"
+    },
+    "figma": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "Components / Tabs",
+      "componentKey": "figma:cmp:tabs-v1"
+    }
+  }
+}

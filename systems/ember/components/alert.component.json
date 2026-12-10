@@ -1,0 +1,69 @@
+{
+  "id": "alert",
+  "name": "Alert",
+  "category": "feedback",
+  "status": "canonical",
+  "version": "1.2.0",
+  "description": "Editorial callout box for corrections, editor's notes, and subscription notices.",
+  "anatomy": [
+    { "part": "container", "description": "Warm bordered callout surface" },
+    { "part": "title", "description": "Short bold callout heading" },
+    { "part": "description", "description": "Supporting editorial note" }
+  ],
+  "variants": ["default", "destructive"],
+  "sizes": ["md"],
+  "states": ["default"],
+  "props": [
+    {
+      "name": "variant",
+      "type": "'default' | 'destructive'",
+      "default": "'default'",
+      "description": "Callout emphasis"
+    }
+  ],
+  "tokens": [
+    "color.card",
+    "color.card.foreground",
+    "color.border",
+    "radius.card"
+  ],
+  "accessibility": {
+    "role": "alert",
+    "minTouchTarget": {},
+    "keyboard": [],
+    "screenReader": "Announce editorial corrections politely with role='status'."
+  },
+  "guidelines": {
+    "do": ["Use for editor's notes and inline subscription status."],
+    "dont": ["Do not use Alerts as promotional banners."]
+  },
+  "platformDivergences": [],
+  "platforms": {
+    "web": {
+      "status": "stable",
+      "version": "1.2.0",
+      "symbol": "EmberAlert",
+      "importPath": "@ember/ui/alert",
+      "snippet": "<EmberAlert title=\"Editor's Note\">Updated with 2026 figures.</EmberAlert>"
+    },
+    "ios": {
+      "status": "stable",
+      "version": "1.2.0",
+      "symbol": "EmberAlert",
+      "importPath": "EmberUI",
+      "snippet": "EmberAlert(title: \"Editor's Note\", message: \"Updated with 2026 figures.\")"
+    },
+    "android": {
+      "status": "planned",
+      "version": "0.0.0",
+      "symbol": "EmberAlert",
+      "importPath": "com.ember.designsystem.EmberAlert"
+    },
+    "figma": {
+      "status": "stable",
+      "version": "1.2.0",
+      "symbol": "Ember / Alert",
+      "componentKey": "figma:ember:alert"
+    }
+  }
+}

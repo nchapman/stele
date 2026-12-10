@@ -1,0 +1,91 @@
+{
+  "id": "alert",
+  "name": "Alert",
+  "category": "feedback",
+  "status": "canonical",
+  "version": "1.0.0",
+  "description": "Contextual inline callout banner for important status messages, warnings, or errors.",
+  "anatomy": [
+    { "part": "container", "description": "Bordered surface with subtle semantic tint" },
+    { "part": "icon", "description": "Leading 16px status icon" },
+    { "part": "title", "description": "Concise single-line summary" },
+    { "part": "description", "description": "Actionable supporting detail" }
+  ],
+  "variants": ["default", "destructive"],
+  "sizes": ["md"],
+  "states": ["default"],
+  "props": [
+    {
+      "name": "variant",
+      "type": "'default' | 'destructive'",
+      "default": "'default'",
+      "description": "Semantic severity level"
+    }
+  ],
+  "tokens": [
+    "color.card",
+    "color.card.foreground",
+    "color.destructive",
+    "color.border",
+    "radius.card"
+  ],
+  "accessibility": {
+    "role": "alert",
+    "minTouchTarget": {},
+    "keyboard": ["Interactive links/buttons inside follow standard Tab order"],
+    "screenReader": "Use role='alert' for urgent destructive errors and role='status' for informational banners."
+  },
+  "guidelines": {
+    "do": ["Keep alert copy under two sentences and include a concrete next step."],
+    "dont": ["Do not stack more than two inline alerts in the same viewport."]
+  },
+  "platformDivergences": [
+    {
+      "platform": "windows",
+      "reason": "WinUI 3 provides a native InfoBar control with built-in severity icons and close button."
+    }
+  ],
+  "platforms": {
+    "web": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "Alert",
+      "importPath": "@/components/ui/alert",
+      "snippet": "<Alert variant=\"destructive\"><AlertTitle>Sync failed</AlertTitle><AlertDescription>Check your network connection and retry.</AlertDescription></Alert>"
+    },
+    "ios": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "DSAlertBanner",
+      "importPath": "DesignSystemKit",
+      "snippet": "DSAlertBanner(title: \"Sync failed\", message: \"Check your connection.\", variant: .destructive)"
+    },
+    "macos": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "DSAlertBanner",
+      "importPath": "DesignSystemMac",
+      "snippet": "DSAlertBanner(title: \"Sync failed\", message: \"Check your connection.\", variant: .destructive)"
+    },
+    "android": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "DsAlertBanner",
+      "importPath": "com.acme.designsystem.components.DsAlertBanner",
+      "snippet": "DsAlertBanner(title = \"Sync failed\", message = \"Check your connection.\", variant = DsAlertVariant.Destructive)"
+    },
+    "windows": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "InfoBar",
+      "importPath": "Acme.DesignSystem",
+      "snippet": "<InfoBar IsOpen=\"True\" Severity=\"Error\" Title=\"Sync failed\" Message=\"Check your connection.\" />"
+    },
+    "figma": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "Components / Alert",
+      "componentKey": "figma:cmp:alert-v1"
+    }
+  }
+}

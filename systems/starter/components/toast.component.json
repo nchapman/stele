@@ -1,0 +1,92 @@
+{
+  "id": "toast",
+  "name": "Toast",
+  "category": "feedback",
+  "status": "canonical",
+  "version": "1.0.0",
+  "description": "Transient, non-blocking status confirmation that auto-dismisses after a brief delay.",
+  "anatomy": [
+    { "part": "surface", "description": "Elevated floating card using color.popover" },
+    { "part": "message", "description": "Short confirmation text" },
+    { "part": "action", "description": "Optional single-word Undo or Retry button" }
+  ],
+  "variants": ["default", "destructive"],
+  "sizes": ["md"],
+  "states": ["open", "closed"],
+  "props": [
+    {
+      "name": "title",
+      "type": "string",
+      "description": "Primary confirmation message"
+    },
+    {
+      "name": "actionLabel",
+      "type": "string | undefined",
+      "description": "Optional inline action such as Undo"
+    }
+  ],
+  "tokens": [
+    "color.popover",
+    "color.popover.foreground",
+    "color.border",
+    "radius.card",
+    "motion.duration.normal"
+  ],
+  "accessibility": {
+    "role": "status",
+    "minTouchTarget": { "ios": "44x44pt", "android": "48x48dp", "web": "36px" },
+    "keyboard": ["Escape dismisses active toast"],
+    "screenReader": "Announce politely via aria-live='polite'; pause auto-dismiss on focus or hover."
+  },
+  "guidelines": {
+    "do": ["Auto-dismiss after 4 seconds unless an Undo action is present."],
+    "dont": ["Do not put critical form validation errors only in a Toast."]
+  },
+  "platformDivergences": [
+    {
+      "platform": "android",
+      "reason": "Use Material 3 SnackbarHost anchored above bottom navigation."
+    }
+  ],
+  "platforms": {
+    "web": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "Toast",
+      "importPath": "@/components/ui/sonner",
+      "snippet": "toast(\"Changes saved\", { action: { label: \"Undo\", onClick: undo } })"
+    },
+    "ios": {
+      "status": "beta",
+      "version": "0.9.0",
+      "symbol": "DSToast",
+      "importPath": "DesignSystemKit",
+      "snippet": ".dsToast(isPresented: $saved, message: \"Changes saved\", actionTitle: \"Undo\", action: undo)"
+    },
+    "macos": {
+      "status": "planned",
+      "version": "0.0.0",
+      "symbol": "DSToast",
+      "importPath": "DesignSystemMac"
+    },
+    "android": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "SnackbarHost",
+      "importPath": "androidx.compose.material3.SnackbarHost",
+      "snippet": "snackbarHostState.showSnackbar(message = \"Changes saved\", actionLabel = \"Undo\")"
+    },
+    "windows": {
+      "status": "planned",
+      "version": "0.0.0",
+      "symbol": "DsToastBanner",
+      "importPath": "Acme.DesignSystem"
+    },
+    "figma": {
+      "status": "stable",
+      "version": "1.0.0",
+      "symbol": "Components / Toast",
+      "componentKey": "figma:cmp:toast-v1"
+    }
+  }
+}

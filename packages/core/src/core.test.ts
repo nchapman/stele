@@ -37,7 +37,7 @@ describe("@stele/core", () => {
     expect(system.validation.valid).toBe(true);
     expect(system.validation.errors).toHaveLength(0);
     expect(system.tokens.length).toBeGreaterThan(40);
-    expect(system.components.length).toBe(6);
+    expect(system.components.length).toBe(10);
     expect(system.contrastChecks.every((c) => c.passes)).toBe(true);
   });
 
@@ -433,12 +433,12 @@ describe("@stele/core", () => {
         {
           kind: "upsert_component",
           component: {
-            id: "toast",
-            name: "Toast",
+            id: "tooltip",
+            name: "Tooltip",
             category: "feedback",
             status: "proposed",
             version: "0.1.0",
-            description: "Transient non-blocking status notification.",
+            description: "Transient contextual hint on hover or focus.",
             anatomy: [{ part: "surface", description: "Floating toast container" }],
             variants: ["default", "destructive"],
             sizes: ["md"],
@@ -489,12 +489,12 @@ describe("@stele/core", () => {
 
     expect(validSpecProposal.validation.valid).toBe(true);
     expect(validSpecProposal.filePatches.map((p) => p.filePath)).toEqual([
-      "components/toast.component.json",
+      "components/tooltip.component.json",
       "patterns/notifications.pattern.json",
       "decisions/003-toast-duration.adr.json",
     ]);
     expect(validSpecProposal.prBody).toContain("## Spec & Guideline Changes");
-    expect(validSpecProposal.prBody).toContain("`toast` (added)");
+    expect(validSpecProposal.prBody).toContain("`tooltip` (added)");
 
     // Invalid component referencing a non-existent token must fail validation
     const invalidCompProposal = buildProposal(system, {

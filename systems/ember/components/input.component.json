@@ -1,0 +1,69 @@
+{
+  "id": "input",
+  "name": "Input",
+  "category": "forms",
+  "status": "canonical",
+  "version": "1.2.0",
+  "description": "Single-line editorial text field for newsletter sign-ups and archive search.",
+  "anatomy": [
+    { "part": "field", "description": "Bordered input surface with 4px editorial radius" },
+    { "part": "placeholder", "description": "Muted stone hint text" }
+  ],
+  "variants": ["default"],
+  "sizes": ["md"],
+  "states": ["default", "focused", "disabled"],
+  "props": [
+    {
+      "name": "placeholder",
+      "type": "string",
+      "description": "Hint text shown when empty"
+    }
+  ],
+  "tokens": [
+    "color.background",
+    "color.foreground",
+    "color.muted.foreground",
+    "color.border",
+    "radius.control"
+  ],
+  "accessibility": {
+    "role": "textbox",
+    "minTouchTarget": { "ios": "44pt height", "android": "48dp height", "web": "40px height" },
+    "keyboard": ["Tab focuses field", "Enter submits parent form"],
+    "screenReader": "Always pair with a visible <label> or aria-label."
+  },
+  "guidelines": {
+    "do": ["Use crisp hairline borders that remain legible on High-Contrast theme."],
+    "dont": ["Do not use placeholder text as the only label."]
+  },
+  "platformDivergences": [],
+  "platforms": {
+    "web": {
+      "status": "stable",
+      "version": "1.2.0",
+      "symbol": "EmberInput",
+      "importPath": "@ember/ui/input",
+      "snippet": "<EmberInput placeholder=\"you@example.com\" />"
+    },
+    "ios": {
+      "status": "stable",
+      "version": "1.2.0",
+      "symbol": "EmberTextField",
+      "importPath": "EmberUI",
+      "snippet": "EmberTextField(\"Email\", text: $email)"
+    },
+    "android": {
+      "status": "beta",
+      "version": "1.1.0",
+      "symbol": "EmberTextField",
+      "importPath": "com.ember.designsystem.EmberTextField",
+      "snippet": "EmberTextField(value = email, onValueChange = { email = it })"
+    },
+    "figma": {
+      "status": "stable",
+      "version": "1.2.0",
+      "symbol": "Ember / Input",
+      "componentKey": "figma:ember:input"
+    }
+  }
+}
