@@ -539,13 +539,11 @@ export function ComponentPlayground({
   const hasError = component.states.includes("error");
 
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white p-6">
+    <div className="rounded-xl border bg-card p-6 text-card-foreground shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-zinc-900">
-            Live Interactive Preview
-          </h2>
-          <p className="text-xs text-zinc-500">
+          <h2 className="text-sm font-semibold">Live Interactive Preview</h2>
+          <p className="text-xs text-muted-foreground">
             Styled dynamically from resolved <strong>{theme}</strong> theme
             tokens.
           </p>
@@ -557,7 +555,7 @@ export function ComponentPlayground({
               aria-label="Variant"
               value={variant}
               onChange={(e) => setVariant(e.target.value)}
-              className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs text-zinc-800"
+              className="rounded-md border border-input bg-background px-2.5 py-1 text-xs"
             >
               {component.variants.map((v) => (
                 <option key={v} value={v}>
@@ -572,7 +570,7 @@ export function ComponentPlayground({
               aria-label="Size"
               value={size}
               onChange={(e) => setSize(e.target.value)}
-              className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs text-zinc-800"
+              className="rounded-md border border-input bg-background px-2.5 py-1 text-xs"
             >
               {component.sizes.map((s) => (
                 <option key={s} value={s}>
@@ -583,7 +581,7 @@ export function ComponentPlayground({
           )}
 
           {hasDisabled && (
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 px-2.5 py-1 text-zinc-700">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1">
               <input
                 type="checkbox"
                 checked={disabled}
@@ -594,7 +592,7 @@ export function ComponentPlayground({
           )}
 
           {hasLoading && (
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 px-2.5 py-1 text-zinc-700">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1">
               <input
                 type="checkbox"
                 checked={loading}
@@ -605,7 +603,7 @@ export function ComponentPlayground({
           )}
 
           {hasError && (
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 px-2.5 py-1 text-zinc-700">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1">
               <input
                 type="checkbox"
                 checked={error}

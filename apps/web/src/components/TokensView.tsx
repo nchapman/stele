@@ -1,5 +1,24 @@
 import { useMemo, useState } from "react";
 import { Check, Copy, Search, CheckCircle2, XCircle } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { EmittedArtifact, SystemApiPayload } from "../types.js";
 
 interface TokensViewProps {
@@ -46,53 +65,50 @@ export function TokensView({ data, artifacts, theme, platform }: TokensViewProps
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-zinc-200 bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <Card>
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl font-semibold text-zinc-950">Design Tokens</h1>
-            <p className="text-xs text-zinc-500">
-              Showing resolved values for <strong>{theme}</strong> theme and native
+            <CardTitle className="text-xl">Design Tokens</CardTitle>
+            <CardDescription className="text-xs">
+              Resolved values for <strong>{theme}</strong> theme and native
               symbols for <strong>{platform}</strong>.
-            </p>
+            </CardDescription>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
-              <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-zinc-400" />
-              <input
+              <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-muted-foreground" />
+              <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Filter tokens..."
-                className="rounded-lg border border-zinc-200 bg-white py-1.5 pr-3 pl-8 text-xs text-zinc-900 outline-none focus:border-zinc-400"
+                className="h-8 w-48 pl-8 text-xs"
               />
             </div>
-            {(["all", "semantic", "component", "primitive"] as const).map((tier) => (
-              <button
-                key={tier}
-                type="button"
-                onClick={() => setTierFilter(tier)}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-medium capitalize transition ${
-                  tierFilter === tier
-                    ? "bg-zinc-900 text-white"
-                    : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
-                }`}
-              >
-                {tier}
-              </button>
-            ))}
+            <Tabs value={tierFilter} onValueChange={setTierFilter}>
+              <TabsList>
+                {(["all", "semantic", "component", "primitive"] as const).map(
+                  (tier) => (
+                    <TabsTrigger key={tier} value={tier} className="capitalize">
+                      {tier}
+                    </TabsTrigger>
+                  ),
+                )}
+              </TabsList>
+            </Tabs>
           </div>
-        </div>
+        </CardHeader>
 
-        <div className="mt-5 overflow-x-auto">
-          <table className="w-full border-collapse text-left text-xs">
-            <thead>
-              <tr className="border-b border-zinc-200 text-zinc-500">
-                <th className="py-2 pr-4 font-medium">Token Path</th>
-                <th className="py-2 pr-4 font-medium">Resolved ({theme})</th>
-                <th className="py-2 pr-4 font-medium">Native ({platform})</th>
-                <th className="py-2 pr-4 font-medium">Alias Chain</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-100">
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Token Path</TableHead>
+                <TableHead>Resolved ({theme})</TableHead>
+                <TableHead>Native ({platform})</TableHead>
+                <TableHead>Alias Chain</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {filteredTokens.map((token) => {
                 const resolved = token.resolvedByTheme[theme];
                 const nativeSym = token.nativeSymbols[platform] ?? token.path;
@@ -103,78 +119,80 @@ export function TokensView({ data, artifacts, theme, platform }: TokensViewProps
                   resolved.startsWith("#");
 
                 return (
-                  <tr key={token.path} className="hover:bg-zinc-50/70">
-                    <td className="py-2.5 pr-4">
+                  <TableRow key={token.path}>
+                    <TableCell>
                       <div className="flex items-center gap-2">
-                        <code className="font-medium text-zinc-900">
-                          {token.path}
-                        </code>
+                        <code className="font-medium">{token.path}</code>
                         {token.deprecated && (
-                          <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
+                          <Badge variant="warning" className="text-[10px]">
                             deprecated
-                          </span>
+                          </Badge>
                         )}
                       </div>
                       {token.description && (
-                        <div className="mt-0.5 text-[11px] text-zinc-500">
+                        <div className="mt-0.5 text-[11px] text-muted-foreground">
                           {token.description}
                         </div>
                       )}
-                    </td>
-                    <td className="py-2.5 pr-4">
+                    </TableCell>
+                    <TableCell>
                       <div className="flex items-center gap-2">
                         {isColor && (
                           <span
-                            className="inline-block h-4 w-4 rounded border border-zinc-300 shadow-xs"
+                            className="inline-block h-4 w-4 rounded border border-border shadow-xs"
                             style={{ backgroundColor: String(resolved) }}
                           />
                         )}
-                        <code className="text-zinc-800">{String(resolved)}</code>
+                        <code>{String(resolved)}</code>
                       </div>
-                    </td>
-                    <td className="py-2.5 pr-4">
-                      <button
+                    </TableCell>
+                    <TableCell>
+                      <Button
                         type="button"
+                        variant="secondary"
+                        size="sm"
                         onClick={() => handleCopy(nativeSym, token.path)}
-                        className="inline-flex items-center gap-1.5 rounded bg-zinc-100 px-2 py-1 font-mono text-[11px] text-zinc-800 hover:bg-zinc-200"
+                        className="h-7 font-mono text-[11px]"
                         title="Copy native symbol"
                       >
                         {nativeSym}
                         {copiedPath === token.path ? (
                           <Check className="h-3 w-3 text-emerald-600" />
                         ) : (
-                          <Copy className="h-3 w-3 text-zinc-400" />
+                          <Copy className="h-3 w-3 text-muted-foreground" />
                         )}
-                      </button>
-                    </td>
-                    <td className="py-2.5 pr-4 font-mono text-[11px] text-zinc-500">
+                      </Button>
+                    </TableCell>
+                    <TableCell className="font-mono text-[11px] text-muted-foreground">
                       {chain.length > 1 ? chain.join(" → ") : "direct"}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
-        </div>
-      </div>
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-zinc-200 bg-white p-6">
-          <h2 className="text-sm font-semibold text-zinc-900">
-            WCAG Contrast Guardrails ({theme})
-          </h2>
-          <p className="mt-1 text-xs text-zinc-500">
-            Automatically checked on every PR proposal before merge.
-          </p>
-          <div className="mt-4 space-y-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm">
+              WCAG Contrast Guardrails ({theme})
+            </CardTitle>
+            <CardDescription className="text-xs">
+              Automatically checked on every PR proposal before merge.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2">
             {themeContrast.map((check) => (
               <div
                 key={`${check.theme}-${check.pair.name}`}
-                className="flex items-center justify-between rounded-lg border border-zinc-200 px-3 py-2 text-xs"
+                className="flex items-center justify-between rounded-lg border px-3 py-2 text-xs"
               >
                 <div className="flex items-center gap-3">
                   <span
-                    className="inline-flex h-7 w-10 items-center justify-center rounded border border-zinc-300 text-[11px] font-semibold"
+                    className="inline-flex h-7 w-10 items-center justify-center rounded border text-[11px] font-semibold"
                     style={{
                       backgroundColor: check.backgroundValue,
                       color: check.foregroundValue,
@@ -183,57 +201,51 @@ export function TokensView({ data, artifacts, theme, platform }: TokensViewProps
                     Aa
                   </span>
                   <div>
-                    <div className="font-medium text-zinc-900">
-                      {check.pair.name}
-                    </div>
-                    <div className="font-mono text-[10px] text-zinc-500">
+                    <div className="font-medium">{check.pair.name}</div>
+                    <div className="font-mono text-[10px] text-muted-foreground">
                       {check.pair.foreground} on {check.pair.background}
                     </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono font-semibold text-zinc-900">
-                    {check.ratio}:1
-                  </span>
+                  <span className="font-mono font-semibold">{check.ratio}:1</span>
                   {check.passes ? (
                     <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                   ) : (
-                    <XCircle className="h-4 w-4 text-red-600" />
+                    <XCircle className="h-4 w-4 text-destructive" />
                   )}
                 </div>
               </div>
             ))}
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
-        <div className="rounded-xl border border-zinc-200 bg-white p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-zinc-900">
-              Compiled Platform Artifacts
-            </h2>
+        <Card>
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+            <CardTitle className="text-sm">Compiled Platform Artifacts</CardTitle>
             <div className="flex flex-wrap gap-1">
               {artifacts.map((art) => (
-                <button
+                <Button
                   key={art.path}
                   type="button"
+                  size="sm"
+                  variant={activeArtifact?.path === art.path ? "default" : "secondary"}
                   onClick={() => setActiveArtifactPath(art.path)}
-                  className={`rounded px-2 py-1 text-[11px] font-medium transition ${
-                    activeArtifact?.path === art.path
-                      ? "bg-zinc-900 text-white"
-                      : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
-                  }`}
+                  className="h-7 px-2 text-[11px]"
                 >
                   {art.path}
-                </button>
+                </Button>
               ))}
             </div>
-          </div>
-          {activeArtifact && (
-            <pre className="mt-4 max-h-96 overflow-auto rounded-lg bg-zinc-950 p-4 text-[11px] leading-relaxed text-zinc-100">
-              <code>{activeArtifact.content}</code>
-            </pre>
-          )}
-        </div>
+          </CardHeader>
+          <CardContent>
+            {activeArtifact && (
+              <pre className="max-h-96 overflow-auto rounded-lg bg-zinc-950 p-4 text-[11px] leading-relaxed text-zinc-100">
+                <code>{activeArtifact.content}</code>
+              </pre>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

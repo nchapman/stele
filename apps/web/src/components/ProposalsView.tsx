@@ -1,5 +1,21 @@
 import { useState } from "react";
-import { GitPullRequest, ShieldCheck, CheckCircle2, AlertTriangle } from "lucide-react";
+import {
+  GitPullRequest,
+  ShieldCheck,
+  CheckCircle2,
+  AlertTriangle,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
 import type { AuditResult, ProposalPreview, SystemApiPayload } from "../types.js";
 
 interface ProposalsViewProps {
@@ -98,28 +114,26 @@ export function ProposalsView({ data, platform }: ProposalsViewProps) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <div className="rounded-xl border border-zinc-200 bg-white p-6">
-        <div className="flex items-center gap-2">
-          <GitPullRequest className="h-4 w-4 text-zinc-900" />
-          <h1 className="text-base font-semibold text-zinc-950">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <GitPullRequest className="h-4 w-4" />
             GitHub PR Proposal Sandbox
-          </h1>
-        </div>
-        <p className="mt-1 text-xs text-zinc-500">
-          Simulates what happens when Figma MCP or Claude Code calls{" "}
-          <code>stele_propose_change</code>: validates WCAG contrast, finds
-          affected components, and builds a ready-to-open GitHub Pull Request.
-        </p>
+          </CardTitle>
+          <CardDescription className="text-xs">
+            Simulates what happens when Figma MCP or Claude Code calls{" "}
+            <code>stele_propose_change</code>: validates WCAG contrast, finds
+            affected components, and builds a ready-to-open GitHub Pull Request.
+          </CardDescription>
+        </CardHeader>
 
-        <div className="mt-4 space-y-3 text-xs">
+        <CardContent className="space-y-3 text-xs">
           <div>
-            <label className="block font-medium text-zinc-700">
-              Semantic Color Token
-            </label>
+            <label className="block font-medium">Semantic Color Token</label>
             <select
               value={tokenPath}
               onChange={(e) => setTokenPath(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900"
+              className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-xs"
             >
               {semanticColors.map((t) => (
                 <option key={t.path} value={t.path}>
@@ -132,150 +146,157 @@ export function ProposalsView({ data, platform }: ProposalsViewProps) {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-medium text-zinc-700">
+              <label className="block font-medium">
                 Light Value (hex or {"{alias}"})
               </label>
-              <input
+              <Input
                 value={lightValue}
                 onChange={(e) => setLightValue(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 font-mono text-xs"
+                className="mt-1 font-mono text-xs"
               />
             </div>
             <div>
-              <label className="block font-medium text-zinc-700">
+              <label className="block font-medium">
                 Dark Value (hex or {"{alias}"})
               </label>
-              <input
+              <Input
                 value={darkValue}
                 onChange={(e) => setDarkValue(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 font-mono text-xs"
+                className="mt-1 font-mono text-xs"
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-medium text-zinc-700">Rationale</label>
-            <textarea
+            <label className="block font-medium">Rationale</label>
+            <Textarea
               rows={2}
               value={rationale}
               onChange={(e) => setRationale(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-xs"
+              className="mt-1 text-xs"
             />
           </div>
 
-          <button
+          <Button
             type="button"
+            size="sm"
             disabled={submittingProposal}
             onClick={() => void runProposalPreview()}
-            className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50"
           >
             {submittingProposal
               ? "Validating..."
               : "Validate & Generate GitHub PR Preview"}
-          </button>
+          </Button>
 
           {proposalError && (
-            <div className="rounded-lg bg-red-50 p-3 text-xs text-red-700">
+            <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
               {proposalError}
             </div>
           )}
 
           {proposal && (
-            <div className="mt-4 space-y-3 border-t border-zinc-200 pt-4">
-              <div
-                className={`flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium ${
-                  proposal.validation.valid
-                    ? "bg-emerald-50 text-emerald-800"
-                    : "bg-red-50 text-red-800"
-                }`}
-              >
-                {proposal.validation.valid ? (
-                  <CheckCircle2 className="h-4 w-4" />
-                ) : (
-                  <AlertTriangle className="h-4 w-4" />
-                )}
-                {proposal.validation.valid
-                  ? `Ready for GitHub PR on branch ${proposal.branchName}`
-                  : `Blocked: ${proposal.validation.errors.length} validation/contrast error(s)`}
-              </div>
+            <>
+              <Separator />
+              <div className="space-y-3">
+                <div
+                  className={`flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium ${
+                    proposal.validation.valid
+                      ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
+                      : "bg-destructive/10 text-destructive"
+                  }`}
+                >
+                  {proposal.validation.valid ? (
+                    <CheckCircle2 className="h-4 w-4" />
+                  ) : (
+                    <AlertTriangle className="h-4 w-4" />
+                  )}
+                  {proposal.validation.valid
+                    ? `Ready for GitHub PR on branch ${proposal.branchName}`
+                    : `Blocked: ${proposal.validation.errors.length} validation/contrast error(s)`}
+                </div>
 
-              <pre className="max-h-72 overflow-auto rounded-lg bg-zinc-950 p-3 text-[11px] text-zinc-100">
-                <code>{proposal.prBody}</code>
-              </pre>
+                <pre className="max-h-72 overflow-auto rounded-lg bg-zinc-950 p-3 text-[11px] text-zinc-100">
+                  <code>{proposal.prBody}</code>
+                </pre>
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <ShieldCheck className="h-4 w-4" />
+            Live Code Auditor ({platform})
+          </CardTitle>
+          <CardDescription className="text-xs">
+            Same deterministic engine invoked by <code>stele_audit</code> in MCP
+            and <code>stele audit</code> in CI.
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent className="space-y-3">
+          <Textarea
+            rows={7}
+            value={auditCode}
+            onChange={(e) => setAuditCode(e.target.value)}
+            className="bg-zinc-950 font-mono text-xs text-zinc-100"
+          />
+
+          <Button type="button" size="sm" onClick={() => void runAudit()}>
+            Audit Snippet for {platform}
+          </Button>
+
+          {auditError && (
+            <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+              {auditError}
             </div>
           )}
-        </div>
-      </div>
 
-      <div className="rounded-xl border border-zinc-200 bg-white p-6">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-zinc-900" />
-          <h2 className="text-base font-semibold text-zinc-950">
-            Live Code Auditor ({platform})
-          </h2>
-        </div>
-        <p className="mt-1 text-xs text-zinc-500">
-          Same deterministic engine invoked by <code>stele_audit</code> in MCP
-          and <code>stele audit</code> in CI.
-        </p>
-
-        <textarea
-          rows={7}
-          value={auditCode}
-          onChange={(e) => setAuditCode(e.target.value)}
-          className="mt-4 w-full rounded-lg border border-zinc-200 bg-zinc-950 p-3 font-mono text-xs text-zinc-100"
-        />
-
-        <button
-          type="button"
-          onClick={() => void runAudit()}
-          className="mt-3 rounded-lg bg-zinc-900 px-4 py-2 text-xs font-medium text-white transition hover:bg-zinc-800"
-        >
-          Audit Snippet for {platform}
-        </button>
-
-        {auditError && (
-          <div className="mt-4 rounded-lg bg-red-50 p-3 text-xs text-red-700">
-            {auditError}
-          </div>
-        )}
-
-        {auditResult && (
-          <div className="mt-4 space-y-2 border-t border-zinc-200 pt-4 text-xs">
-            <div className="font-medium text-zinc-900">
-              Result:{" "}
-              <span
-                className={
-                  auditResult.passed ? "text-emerald-700" : "text-red-700"
-                }
-              >
-                {auditResult.passed ? "PASSED" : "FAILED"}
-              </span>{" "}
-              ({auditResult.summary.errors} errors,{" "}
-              {auditResult.summary.warnings} warnings)
-            </div>
-            {auditResult.findings.map((finding, idx) => (
-              <div
-                key={`${finding.line}-${finding.rule}-${idx}`}
-                className={`rounded-lg border p-2.5 ${
-                  finding.severity === "error"
-                    ? "border-red-200 bg-red-50/70 text-red-900"
-                    : "border-amber-200 bg-amber-50/70 text-amber-900"
-                }`}
-              >
+          {auditResult && (
+            <>
+              <Separator />
+              <div className="space-y-2 text-xs">
                 <div className="font-medium">
-                  L{finding.line} · <code>{finding.rule}</code>: {finding.message}
+                  Result:{" "}
+                  <span
+                    className={
+                      auditResult.passed
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-destructive"
+                    }
+                  >
+                    {auditResult.passed ? "PASSED" : "FAILED"}
+                  </span>{" "}
+                  ({auditResult.summary.errors} errors,{" "}
+                  {auditResult.summary.warnings} warnings)
                 </div>
-                {finding.suggestion && (
-                  <div className="mt-1 text-[11px] opacity-90">
-                    → {finding.suggestion}
+                {auditResult.findings.map((finding, idx) => (
+                  <div
+                    key={`${finding.line}-${finding.rule}-${idx}`}
+                    className={`rounded-lg border p-2.5 ${
+                      finding.severity === "error"
+                        ? "border-destructive/30 bg-destructive/10 text-destructive"
+                        : "border-amber-300 bg-amber-50/70 text-amber-900 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-200"
+                    }`}
+                  >
+                    <div className="font-medium">
+                      L{finding.line} · <code>{finding.rule}</code>:{" "}
+                      {finding.message}
+                    </div>
+                    {finding.suggestion && (
+                      <div className="mt-1 text-[11px] opacity-90">
+                        → {finding.suggestion}
+                      </div>
+                    )}
                   </div>
-                )}
+                ))}
               </div>
-            ))}
-          </div>
-        )}
-      </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
