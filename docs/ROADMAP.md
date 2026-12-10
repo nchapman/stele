@@ -56,7 +56,7 @@ Focus: Make the web browser feel like a real, living design system portal and ex
 
 Focus: Make it effortless for any team (DuckDuckGo or external OSS users) to load their real design system into Stele.
 
-### [ ] M2.1 — `stele init` Scaffolding Command
+### [x] M2.1 — `stele init` Scaffolding Command
 - **Goal**: Add `stele init <dir>` to scaffold a fresh, valid Stele design system directory (minimal blank template or shadcn starter template) with interactive or flag-based configuration (`--name`, `--platforms`, `--themes`, `--template`).
 - **Scope**: `packages/cli/src/index.ts`, new `packages/core/src/init.ts`, tests
 - **Acceptance criteria**:

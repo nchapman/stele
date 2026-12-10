@@ -7,6 +7,7 @@ import {
   auditSnippet,
   emitPlatformArtifacts,
   getParityMatrix,
+  initDesignSystem,
   loadDesignSystem,
   resolveSystemDir,
 } from "@stele/core";
@@ -16,6 +17,7 @@ function printHelp() {
   console.log(`stele — AI-native cross-platform design system CLI
 
 Usage:
+  stele init     <dir> [--name <name>] [--platforms web,ios,android,figma] [--themes light,dark] [--force]
   stele validate [--system <dir>]
   stele build    [--system <dir>] [--out <dir>] [--platform <id>]
   stele parity   [--system <dir>]
@@ -37,9 +39,41 @@ async function run() {
       system: { type: "string", short: "s" },
       out: { type: "string", short: "o" },
       platform: { type: "string", short: "p" },
+      name: { type: "string", short: "n" },
+      platforms: { type: "string" },
+      themes: { type: "string" },
+      force: { type: "boolean", short: "f" },
     },
     allowPositionals: true,
   });
+
+  if (command === "init") {
+    const targetDir = positionals[0];
+    if (!targetDir) {
+      console.error("Usage: stele init <dir> [--name <name>] [--platforms web,ios,android,figma] [--themes light,dark] [--force]");
+      process.exitCode = 1;
+      return;
+    }
+    const platforms = values.platforms
+      ? values.platforms.split(",").map((s) => s.trim()).filter(Boolean)
+      : undefined;
+    const themes = values.themes
+      ? values.themes.split(",").map((s) => s.trim()).filter(Boolean)
+      : undefined;
+
+    const result = await initDesignSystem(targetDir, {
+      name: values.name,
+      platforms,
+      themes,
+      force: values.force,
+    });
+    console.log(`Initialized Stele design system "${result.configId}" in ${result.dir}`);
+    for (const file of result.filesCreated) {
+      console.log(`  created ${file}`);
+    }
+    console.log(`\nNext: run \`stele validate --system ${targetDir}\` or \`STELE_SYSTEM_DIR=${result.dir} pnpm dev\``);
+    return;
+  }
 
   const systemDir = resolveSystemDir(values.system);
 

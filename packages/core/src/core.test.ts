@@ -1,3 +1,5 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -8,6 +10,7 @@ import {
   contrastRatio,
   emitPlatformArtifacts,
   getParityMatrix,
+  initDesignSystem,
   loadDesignSystem,
   publishProposalToGitHub,
   queryTokens,
@@ -514,5 +517,44 @@ describe("@stele/core", () => {
         (e) => e.code === "MISSING_COMPONENT_TOKEN",
       ),
     ).toBe(true);
+  });
+
+  it("scaffolds a fresh valid design system with initDesignSystem and guards non-empty directories", async () => {
+    const tmpDir = await mkdtemp(path.join(os.tmpdir(), "stele-init-"));
+    try {
+      const target = path.join(tmpDir, "acme-ds");
+      const created = await initDesignSystem(target, {
+        name: "Acme Design System",
+        platforms: ["web", "ios", "macos", "windows", "figma"],
+        themes: ["light", "dark"],
+      });
+
+      expect(created.configId).toBe("acme-design-system");
+      expect(created.filesCreated).toContain("stele.config.json");
+
+      const loaded = await loadDesignSystem(target);
+      expect(loaded.validation.valid).toBe(true);
+      expect(loaded.validation.errors).toHaveLength(0);
+      expect(loaded.validation.warnings).toHaveLength(0);
+      expect(loaded.config.platforms.map((p) => p.id)).toEqual([
+        "web",
+        "ios",
+        "macos",
+        "windows",
+        "figma",
+      ]);
+
+      // Refuses overwrite without force
+      await expect(initDesignSystem(target)).rejects.toThrow(/not empty/);
+
+      // Succeeds with force: true
+      const overwritten = await initDesignSystem(target, {
+        name: "Acme Overwritten",
+        force: true,
+      });
+      expect(overwritten.configId).toBe("acme-overwritten");
+    } finally {
+      await rm(tmpDir, { recursive: true, force: true });
+    }
   });
 });
